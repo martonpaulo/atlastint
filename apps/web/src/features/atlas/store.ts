@@ -70,6 +70,8 @@ interface AtlasStore {
 		color: string | undefined,
 	) => void;
 	setProjection: (presetId: PresetId, projection: ProjectionId) => void;
+	/** Turn extra marking on or off; off hides extra marks and keeps them saved (#58). */
+	setExtrasEnabled: (presetId: PresetId, enabled: boolean) => void;
 	resetPreset: (presetId: PresetId) => void;
 	resetAll: () => void;
 	replaceData: (data: PersistedState, message: string) => void;
@@ -239,12 +241,12 @@ export const useAtlasStore = create<AtlasStore>((set, get) => {
 			});
 		},
 		sanitizePreset(policy) {
-			// Only the selectable set is retained: a known-but-unavailable ID must not survive
-			// in progress, or it would keep counting toward a total that excludes it.
+			// Every known entity is retained: progress counts only the primary set, and a hidden
+			// extra mark must survive while its option is off (#58, owner decision D4 A).
 			const result = sanitizeUnknownEntityIds(
 				get().data,
 				policy.presetId,
-				policy.selectableIds,
+				policy.retainableIds,
 			);
 			if (result.removedIds.length === 0) return;
 			const { unknownIds, unavailableIds } = partitionStoredIds(
@@ -372,6 +374,27 @@ export const useAtlasStore = create<AtlasStore>((set, get) => {
 					},
 				},
 			});
+		},
+		setExtrasEnabled(presetId, enabled) {
+			const data = get().data;
+			const progress = data.presets[presetId];
+			if (progress.extrasEnabled === enabled) return;
+			commit(
+				{
+					...data,
+					presets: {
+						...data.presets,
+						[presetId]: {
+							...progress,
+							extrasEnabled: enabled,
+							stamps: { ...progress.stamps, extrasEnabled: clock.next() },
+						},
+					},
+				},
+				enabled
+					? "Extra regions can be marked."
+					: "Extra region marks hidden. They stay saved.",
+			);
 		},
 		resetPreset(presetId) {
 			const data = get().data;

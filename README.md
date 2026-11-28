@@ -168,7 +168,7 @@ Persisted preset data is a record keyed by stable preset ID rather than a fixed 
 
 Every selectable entity has an application-owned stable ID and an explicit geometry mapping. Display names, translations, array positions, path order, colors, and unnormalized upstream labels are never durable IDs.
 
-World progress counts only the 193 UN member states, the Holy See, and the State of Palestine. The other 45 features in the pinned Natural Earth dataset are displayed as geographic context: searchable and locatable, visibly not counted, and excluded from selection and imported progress. This includes territories and disputed areas such as Greenland, Western Sahara, Kosovo, and Taiwan, without assigning them to a different sovereign state. Every source feature has an explicit destination; the source's political classifications do not determine the progress total.
+World progress counts only the 193 UN member states, the Holy See, and the State of Palestine. The other 45 features in the pinned Natural Earth dataset are displayed as geographic context: searchable and locatable, and visibly not counted. The optional «Mark extra regions» setting in Style & data lets all 45 be marked; their marks are counted apart from the total («3 extras»), and turning the setting off hides them but keeps them saved and exported ([#58](https://github.com/martonpaulo/atlastint/issues/58)). This includes territories and disputed areas such as Greenland, Western Sahara, Kosovo, and Taiwan, without assigning them to a different sovereign state. Every source feature has an explicit destination; the source's political classifications do not determine the progress total.
 
 The build pipeline validates:
 
@@ -207,12 +207,12 @@ The pipeline verifies SHA-256 checksums before reading source files, accounts fo
 
 ## Persistence and imports
 
-The authoritative local state uses storage key `atlastint.state` and schema version 2. It contains:
+The authoritative local state uses storage key `atlastint.state` and schema version 3. It contains:
 
 - active preset, and a legacy appearance field that always reads as light;
 - a record of per-preset progress keyed by preset ID;
 - selected entity metadata with timestamp, deterministic order, and optional visit date;
-- fill mode, custom colors, and projection preference.
+- fill mode, custom colors, projection preference, and whether extra regions can be marked.
 
 Geometry, projected paths, hover state, open controls, search text, percentages, and transient errors are never persisted.
 
@@ -223,11 +223,12 @@ a deselection is not undone by another tab's older copy, and a same-entity confl
 the greater counter, breaking ties on actor ID so every tab reaches the same answer. Wall-clock
 timestamps are deliberately not used; two tabs' clocks are independent and can run backwards.
 A pending write is rebased on whatever is durable at flush time, and a version-1 record migrates
-with every field at the origin stamp, which loses to any later edit.
+with every field at the origin stamp, which loses to any later edit. A version-2 record migrates
+with extra marking off, at the origin stamp.
 
 All reads and writes pass through a narrow persistence adapter. Zod validates the boundary, version-0 fixtures migrate explicitly, malformed or unavailable storage produces a usable warning state, rapid writes are coalesced, and `pagehide` flushes pending intent. Components never call `localStorage` directly.
 
-AtlasTint deploys continuously and has no user-visible product version; workspace packages are private tooling metadata. Exports use independent envelope schema version 3 and contain a timestamp and validated progress, without an application release version. Imports accept legacy envelope schemas 1 and 2 (including their historical `applicationVersion` field) and the current envelope schema, report incompatible data and unknown entity IDs, and show a before-and-after table covering every stored category — the active preset, the appearance preference, and each preset's selected count, custom colours, colour mode, and projection — before an atomic replacement the user has to confirm.
+AtlasTint deploys continuously and has no user-visible product version; workspace packages are private tooling metadata. Exports use independent envelope schema version 4 and contain a timestamp and validated progress, without an application release version. Imports accept legacy envelope schemas 1 and 2 (including their historical `applicationVersion` field), envelope schema 3 (state schema 2), and the current envelope schema, report incompatible data and unknown entity IDs, and show a before-and-after table covering every stored category — the active preset, the appearance preference, and each preset's selected count, custom colours, colour mode, and projection, and World's extra regions — before an atomic replacement the user has to confirm.
 
 An imported file is untrusted input, so it is bounded before it is read: at most 1 MiB, 32 preset records, 2,000 selections and 2,000 custom colours per preset, and 128-character keys. These are defensive headroom rather than supported product totals — a complete export of all 274 catalog entities, every one selected and coloured, is about 30 KB. A file over any bound is rejected whole; nothing is silently truncated.
 

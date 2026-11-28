@@ -16,7 +16,7 @@ import {
 import { type Stamp, stampSchema } from "@/features/atlas/sync";
 
 export const STORAGE_KEY = "atlastint.state";
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 /** What a field written before stamps existed counts as. Every real stamp outranks it. */
 export const ORIGIN_STAMP: Stamp = { counter: 0, actor: "" };
@@ -40,6 +40,7 @@ export type SelectionMetadata = z.infer<typeof selectionMetadataSchema>;
 export const presetStampsSchema = z.object({
 	fillMode: stampSchema,
 	projection: stampSchema,
+	extrasEnabled: stampSchema,
 	customColors: z.record(z.string(), stampSchema),
 });
 export type PresetStamps = z.infer<typeof presetStampsSchema>;
@@ -54,6 +55,8 @@ export const presetProgressSchema = z.object({
 	fillMode: fillModeSchema,
 	customColors: z.record(z.string(), z.string()),
 	projection: projectionIdSchema,
+	/** Extra regions outside the total may be marked; off hides their marks, never drops them (#58). */
+	extrasEnabled: z.boolean(),
 	stamps: presetStampsSchema,
 });
 export type PresetProgress = z.infer<typeof presetProgressSchema>;
@@ -99,7 +102,13 @@ export function createEmptyProgress(
 		fillMode: "hierarchical",
 		customColors: {},
 		projection,
-		stamps: { fillMode: stamp, projection: stamp, customColors: {} },
+		extrasEnabled: false,
+		stamps: {
+			fillMode: stamp,
+			projection: stamp,
+			extrasEnabled: stamp,
+			customColors: {},
+		},
 	};
 }
 
@@ -148,6 +157,37 @@ function selectionRecord(ids: string[]) {
 	);
 }
 
+/** Version 2: the same values, with no extra marking option. */
+const version2StateSchema = persistedStateSchema.extend({
+	schemaVersion: z.literal(2),
+	presets: z.record(
+		presetIdSchema,
+		presetProgressSchema.omit({ extrasEnabled: true }).extend({
+			stamps: presetStampsSchema.omit({ extrasEnabled: true }),
+		}),
+	),
+});
+
+/** A version-2 preset had no extra marking, so the option starts off with the origin stamp. */
+function migrateVersion2(
+	value: z.infer<typeof version2StateSchema>,
+): PersistedState {
+	return {
+		...value,
+		schemaVersion: CURRENT_SCHEMA_VERSION,
+		presets: Object.fromEntries(
+			Object.entries(value.presets).map(([id, progress]) => [
+				id,
+				{
+					...progress,
+					extrasEnabled: false,
+					stamps: { ...progress.stamps, extrasEnabled: ORIGIN_STAMP },
+				},
+			]),
+		),
+	};
+}
+
 /** Version 1: the same values, with no stamps and no tombstones. */
 const version1StateSchema = z.object({
 	schemaVersion: z.literal(1),
@@ -191,9 +231,11 @@ function migrateVersion1(value: z.infer<typeof version1StateSchema>) {
 				fillMode: progress.fillMode,
 				customColors: progress.customColors,
 				projection: progress.projection,
+				extrasEnabled: false,
 				stamps: {
 					fillMode: ORIGIN_STAMP,
 					projection: ORIGIN_STAMP,
+					extrasEnabled: ORIGIN_STAMP,
 					customColors: Object.fromEntries(
 						Object.keys(progress.customColors).map((entityId) => [
 							entityId,
@@ -219,6 +261,9 @@ function migrateVersion1(value: z.infer<typeof version1StateSchema>) {
 export function migratePersistedState(value: unknown): PersistedState {
 	const current = persistedStateSchema.safeParse(value);
 	if (current.success) return reconcilePresetCatalog(current.data);
+	const version2 = version2StateSchema.safeParse(value);
+	if (version2.success)
+		return reconcilePresetCatalog(migrateVersion2(version2.data));
 	const version1 = version1StateSchema.safeParse(value);
 	if (version1.success)
 		return reconcilePresetCatalog(migrateVersion1(version1.data));
@@ -246,9 +291,9 @@ export function migratePersistedState(value: unknown): PersistedState {
 /**
  * Drop stored IDs a preset will not accept.
  *
- * `retainedIds` is the set of IDs allowed to stay: the manifest's *selectable* set, not merely
- * its known set. An entity that is visible but not selectable must not survive in progress or
- * custom colors, or it would keep counting after the manifest said it should not.
+ * `retainedIds` is the set of IDs allowed to stay: the policy's `retainableIds`, every entity the
+ * manifest knows. Progress counts only the primary set, so a kept extra mark never inflates the
+ * total, and a hidden extra mark survives while the option is off (#58, owner decision D4 A).
  */
 export function sanitizeUnknownEntityIds(
 	state: PersistedState,

@@ -165,9 +165,42 @@ describe("store actions refuse to bypass the policy", () => {
 
 		useAtlasStore.getState().sanitizePreset(policy);
 
-		expect(Object.keys(mixedProgress().selected)).toEqual(["mx-a"]);
+		// The known extra stays stored, hidden while its option is off (#58, D4 A).
+		expect(Object.keys(mixedProgress().selected)).toEqual([
+			"mx-a",
+			"mx-territory",
+		]);
 		const announcement = useAtlasStore.getState().announcement;
-		expect(announcement).toContain("1 unknown saved region was ignored");
-		expect(announcement).toContain("no longer selectable");
+		expect(announcement).toBe("1 unknown saved region was ignored.");
+	});
+});
+
+describe("extra regions (#58)", () => {
+	it("marks an extra apart from the total, hides it when off, and restores it when on", async () => {
+		const user = userEvent.setup();
+		render(
+			<AtlasSidebar preset={mixedPreset} onFocusEntity={() => undefined} />,
+		);
+		const option = screen.getByRole("checkbox", { name: /Mark extra regions/ });
+		expect(option).not.toBeChecked();
+		await user.click(option);
+		expect(mixedProgress().extrasEnabled).toBe(true);
+
+		await user.click(screen.getByRole("button", { name: /^MX-TERRITORY/ }));
+		expect(mixedProgress().selected["mx-territory"]).toBeDefined();
+		expect(screen.getByRole("progressbar")).toHaveAttribute("value", "0");
+		expect(screen.getByText(/extra, not counted in the total/)).toBeVisible();
+
+		await user.click(option);
+		expect(mixedProgress().selected["mx-territory"]).toBeDefined();
+		expect(screen.queryByText(/not counted in the total/)).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Locate MX-TERRITORY on map" }),
+		).toBeInTheDocument();
+
+		await user.click(option);
+		expect(
+			screen.getByRole("button", { name: /^MX-TERRITORY/ }),
+		).toHaveAttribute("aria-pressed", "true");
 	});
 });

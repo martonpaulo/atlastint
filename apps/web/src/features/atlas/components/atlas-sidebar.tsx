@@ -36,10 +36,12 @@ import { formatPercentage } from "@/features/atlas/progress";
 import { searchEntities } from "@/features/atlas/search";
 import { getParentSelectionState } from "@/features/atlas/selection";
 import {
+	countExtras,
 	countSelectable,
 	createSelectionPolicy,
 	isSelectable,
 	selectableChildren,
+	visibleSelection,
 } from "@/features/atlas/selection-policy";
 import { useAtlasStore } from "@/features/atlas/store";
 
@@ -91,6 +93,7 @@ function ParentCheckbox({
 function EntityRow({
 	entity,
 	selectable,
+	extra,
 	selected,
 	active,
 	mapFocused,
@@ -106,6 +109,8 @@ function EntityRow({
 	entity: EntityManifest;
 	/** The manifest allows selecting this region. Visible does not imply selectable. */
 	selectable: boolean;
+	/** Outside the total: marked only while extras are on, and labelled apart (#58). */
+	extra: boolean;
 	selected: boolean;
 	/** The roving-focus target: where ArrowUp/ArrowDown will land. Not map focus. */
 	active: boolean;
@@ -157,9 +162,9 @@ function EntityRow({
 				<span className="min-w-0">
 					<span className="block truncate text-list-primary">
 						{entity.name}
-						{selectable ? null : (
+						{selectable && !extra ? null : (
 							<span className="ml-1.5 rounded-sm border border-sidebar-border px-1 py-px align-middle text-eyebrow text-muted-foreground">
-								Not counted
+								{selectable ? "Extra" : "Not counted"}
 							</span>
 						)}
 					</span>
@@ -252,10 +257,18 @@ export function AtlasSidebar({
 	const setCustomColor = useAtlasStore(
 		({ setCustomColor: updateColor }) => updateColor,
 	);
-	const policy = createSelectionPolicy(manifest);
+	const setExtrasEnabled = useAtlasStore(
+		({ setExtrasEnabled: updateExtras }) => updateExtras,
+	);
+	const policy = createSelectionPolicy(manifest, progress.extrasEnabled);
+	// A hidden extra mark stays stored; the list never shows it as selected (#58).
+	const selected = useMemo(
+		() => visibleSelection(policy, progress.selected),
+		[policy, progress.selected],
+	);
 	const chronology = useMemo(
-		() => createChronologyContext(progress.selected),
-		[progress.selected],
+		() => createChronologyContext(selected),
+		[selected],
 	);
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<"all" | "selected">("all");
@@ -266,6 +279,7 @@ export function AtlasSidebar({
 	const searchRef = useRef<HTMLInputElement>(null);
 	// Progress is what the manifest says is selectable, never what happens to be stored.
 	const selectedCount = countSelectable(policy, progress.selected);
+	const extrasCount = countExtras(policy, progress.selected);
 	const percentage = formatPercentage(selectedCount, manifest.primaryTotal);
 	const entities = useMemo(() => {
 		const searched = searchEntities(
@@ -274,9 +288,9 @@ export function AtlasSidebar({
 			manifest.entities.length,
 		);
 		return filter === "selected"
-			? searched.filter(({ id }) => progress.selected[id])
+			? searched.filter(({ id }) => selected[id])
 			: searched;
-	}, [filter, manifest.entities, progress.selected, query]);
+	}, [filter, manifest.entities, selected, query]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: these values intentionally reset keyboard navigation when the result set changes.
 	useEffect(() => setActiveEntityId(undefined), [query, filter, manifest.id]);
@@ -447,6 +461,12 @@ export function AtlasSidebar({
 						max={manifest.primaryTotal}
 						aria-label={`${selectedCount} of ${manifest.primaryTotal} regions selected, ${percentage}`}
 					/>
+					{policy.extrasEnabled ? (
+						<p className="text-metadata text-muted-foreground mt-1.5 tabular-nums">
+							{extrasCount} {extrasCount === 1 ? "extra" : "extras"}, not
+							counted in the total
+						</p>
+					) : null}
 
 					<div className="relative mt-4">
 						<Search
@@ -519,7 +539,7 @@ export function AtlasSidebar({
 										key={parent.id}
 										parent={parent}
 										childIds={selectableChildren(policy, parent)}
-										selected={progress.selected}
+										selected={selected}
 										onChange={(value) => setParent(policy, parent, value)}
 									/>
 								))}
@@ -545,13 +565,14 @@ export function AtlasSidebar({
 								key={entity.id}
 								entity={entity}
 								selectable={isSelectable(policy, entity.id)}
-								selected={progress.selected[entity.id] !== undefined}
+								extra={policy.extraIds.has(entity.id)}
+								selected={selected[entity.id] !== undefined}
 								active={activeEntityId === entity.id}
 								mapFocused={focusedEntityId === entity.id}
 								tabbable={tabbableId === entity.id}
 								customMode={progress.fillMode === "custom"}
 								resolvedColor={
-									progress.selected[entity.id] !== undefined
+									selected[entity.id] !== undefined
 										? resolveEntityColor(
 												entity,
 												progress.fillMode,
@@ -622,6 +643,26 @@ export function AtlasSidebar({
 							))}
 						</select>
 					</label>
+					{policy.extraIds.size > 0 ? (
+						<label className="focus-ring-within mt-3 flex cursor-pointer items-start gap-2.5 text-xs">
+							<input
+								type="checkbox"
+								className="border-sidebar-border accent-primary mt-0.5 size-4 rounded"
+								checked={progress.extrasEnabled}
+								onChange={(event) =>
+									setExtrasEnabled(manifest.id, event.target.checked)
+								}
+							/>
+							<span className="grid gap-0.5">
+								<span className="font-medium">Mark extra regions</span>
+								<span className="text-muted-foreground leading-5">
+									The {policy.extraIds.size} territories and disputed areas
+									shown for context. They are counted apart from the total.
+									Turning this off hides their marks and keeps them saved.
+								</span>
+							</span>
+						</label>
+					) : null}
 					<DataActions presetId={manifest.id} presetName={manifest.shortName} />
 					<div className="mt-3 border-sidebar-border border-t pt-2">
 						<AboutDialog />

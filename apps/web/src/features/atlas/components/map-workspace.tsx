@@ -31,9 +31,11 @@ import {
 	zoomTranslateExtent,
 } from "@/features/atlas/projections";
 import {
+	countExtras,
 	countSelectable,
 	createSelectionPolicy,
 	isSelectable,
+	visibleSelection,
 } from "@/features/atlas/selection-policy";
 import { useAtlasStore } from "@/features/atlas/store";
 
@@ -71,8 +73,13 @@ function MapCanvas({
 	onFocusEntity,
 }: MapWorkspaceProps) {
 	const { manifest } = preset;
-	const policy = createSelectionPolicy(manifest);
 	const progress = useAtlasStore(({ data }) => data.presets[manifest.id]);
+	const policy = createSelectionPolicy(manifest, progress.extrasEnabled);
+	// A hidden extra mark stays stored; the map never draws it (#58).
+	const selection = useMemo(
+		() => visibleSelection(policy, progress.selected),
+		[policy, progress.selected],
+	);
 	const toggleEntity = useAtlasStore(({ toggleEntity: toggle }) => toggle);
 	const projection = manifest.projections.includes(progress.projection)
 		? progress.projection
@@ -92,8 +99,8 @@ function MapCanvas({
 	);
 	// Built once per selection set instead of re-derived for every rendered entity.
 	const chronology = useMemo(
-		() => createChronologyContext(progress.selected),
-		[progress.selected],
+		() => createChronologyContext(selection),
+		[selection],
 	);
 	const renderedParents = useMemo(
 		() =>
@@ -193,8 +200,11 @@ function MapCanvas({
 			>
 				<title id="atlas-map-title">{manifest.name}</title>
 				<desc id="atlas-map-description">
-					Interactive map of {manifest.primaryTotal} selectable regions. Use the
-					adjacent searchable list for full keyboard access.
+					Interactive map of {manifest.primaryTotal} selectable regions
+					{policy.extrasEnabled
+						? ` and ${policy.extraIds.size} extra regions`
+						: null}
+					. Use the adjacent searchable list for full keyboard access.
 				</desc>
 				<defs>
 					{/* Unavailable geography is hatched rather than only tinted, so it stays
@@ -235,7 +245,7 @@ function MapCanvas({
 						{renderedEntities.map(({ feature, path }) => {
 							const entity = entityById.get(feature.properties.id);
 							if (!entity) return null;
-							const selected = progress.selected[entity.id] !== undefined;
+							const selected = selection[entity.id] !== undefined;
 							const focused = focusedEntityId === entity.id;
 							const selectable = isSelectable(policy, entity.id);
 							return (
@@ -359,7 +369,7 @@ function MapCanvas({
 						<span className="mt-0.5 block text-metadata opacity-70">
 							{hoveredEntity.groupName} ·{" "}
 							{isSelectable(policy, hoveredEntity.id)
-								? `click to ${progress.selected[hoveredEntity.id] ? "deselect" : "select"}`
+								? `click to ${selection[hoveredEntity.id] ? "deselect" : "select"}`
 								: "not included in progress"}
 						</span>
 					</>
@@ -375,8 +385,9 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 	const setProjection = useAtlasStore(
 		({ setProjection: updateProjection }) => updateProjection,
 	);
-	const policy = createSelectionPolicy(manifest);
+	const policy = createSelectionPolicy(manifest, progress.extrasEnabled);
 	const selectedCount = countSelectable(policy, progress.selected);
+	const extrasCount = countExtras(policy, progress.selected);
 	const fillMode = progress.fillMode;
 	const projection = manifest.projections.includes(progress.projection)
 		? progress.projection
@@ -441,7 +452,7 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 					<span className="inline-flex items-center gap-1.5">
 						<i className="legend-focus" /> Focused
 					</span>
-					{policy.entityById.size > policy.selectableIds.size ? (
+					{policy.extraIds.size > 0 && !policy.extrasEnabled ? (
 						<span className="inline-flex items-center gap-1.5">
 							<svg
 								className="legend-swatch"
@@ -457,7 +468,12 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 							Context · not counted
 						</span>
 					) : null}
-					<span className="tabular-nums">{selectedCount} marked</span>
+					<span className="tabular-nums">
+						{selectedCount} marked
+						{policy.extrasEnabled
+							? ` · ${extrasCount} ${extrasCount === 1 ? "extra" : "extras"}`
+							: null}
+					</span>
 				</div>
 				<InlineCredit attribution={props.preset.attribution} />
 			</footer>

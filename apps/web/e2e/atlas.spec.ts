@@ -156,7 +156,7 @@ test("exports, previews, and reimports progress atomically", async ({
 	if (!exportPath)
 		throw new Error("Downloaded export did not have a local path");
 	const payload = JSON.parse(await readFile(exportPath, "utf8"));
-	expect(payload.schemaVersion).toBe(3);
+	expect(payload.schemaVersion).toBe(4);
 	expect(payload).not.toHaveProperty("applicationVersion");
 
 	await page.getByRole("button", { name: "Reset preset" }).click();
@@ -747,6 +747,30 @@ test("renders all contextual World land without changing primary progress", asyn
 	);
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
 	await page.locator('[data-entity-id="world-gl"]').dispatchEvent("click");
+	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
+});
+
+test("marks an extra World region apart from the total and keeps it while hidden (#58)", async ({
+	page,
+}) => {
+	await openStyleAndData(page);
+	const option = page.getByRole("checkbox", { name: /Mark extra regions/ });
+	await option.check();
+	const greenland = page.locator('[data-entity-id="world-gl"]');
+	await expect(greenland).not.toHaveAttribute("data-unavailable");
+	await greenland.click();
+	await expect(greenland).toHaveAttribute("data-selected", "true");
+	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
+	await expect(page.getByText("extra, not counted in the total")).toBeVisible();
+
+	await option.uncheck();
+	await expect(greenland).toHaveAttribute("data-unavailable", "");
+	await expect(greenland).not.toHaveAttribute("data-selected");
+	await page.reload();
+	await openStyleAndData(page);
+	await expect(option).not.toBeChecked();
+	await option.check();
+	await expect(greenland).toHaveAttribute("data-selected", "true");
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
 });
 

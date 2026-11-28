@@ -1,6 +1,22 @@
 import { fillModeLabels } from "@/features/atlas/colors";
 import type { PresetManifest } from "@/features/atlas/domain";
-import type { PersistedState } from "@/features/atlas/persistence-schema";
+import type {
+	PersistedState,
+	PresetProgress,
+} from "@/features/atlas/persistence-schema";
+import {
+	countSelectable,
+	createSelectionPolicy,
+} from "@/features/atlas/selection-policy";
+
+/** Extra marks are kept while the option is off, so the preview shows both the marks and the option. */
+function extrasSummary(manifest: PresetManifest, progress: PresetProgress) {
+	const { extraIds } = createSelectionPolicy(manifest);
+	const marked = Object.keys(progress.selected).filter((id) =>
+		extraIds.has(id),
+	).length;
+	return `${marked} marked, ${progress.extrasEnabled ? "shown" : "hidden"}`;
+}
 
 /**
  * What an import would actually change, category by category.
@@ -59,8 +75,8 @@ export function summarizeImport(
 			difference(
 				scope,
 				"Selected regions",
-				`${Object.keys(before.selected).length} / ${manifest.primaryTotal}`,
-				`${Object.keys(after.selected).length} / ${manifest.primaryTotal}`,
+				`${countSelectable(createSelectionPolicy(manifest), before.selected)} / ${manifest.primaryTotal}`,
+				`${countSelectable(createSelectionPolicy(manifest), after.selected)} / ${manifest.primaryTotal}`,
 			),
 			difference(
 				scope,
@@ -81,6 +97,15 @@ export function summarizeImport(
 				projectionLabels[after.projection] ?? after.projection,
 			),
 		);
+		if (createSelectionPolicy(manifest).extraIds.size > 0)
+			differences.push(
+				difference(
+					scope,
+					"Extra regions",
+					extrasSummary(manifest, before),
+					extrasSummary(manifest, after),
+				),
+			);
 	}
 
 	return differences;

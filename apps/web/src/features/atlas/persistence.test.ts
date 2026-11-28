@@ -49,6 +49,32 @@ describe("persistence", () => {
 		expect(migrated.presets.world.selected["world-es"]?.order).toBe(2);
 	});
 
+	it("migrates a version-2 record with extra marking off and its marks kept (#58)", () => {
+		const current = createDefaultState();
+		current.presets.world.selected["world-gl"] = {
+			selectedAt: "2026-07-24T12:00:00.000Z",
+			order: 1,
+			stamp: { counter: 3, actor: "fixture" },
+		};
+		const version2 = structuredClone(current) as Record<string, unknown> & {
+			presets: Record<string, Record<string, unknown>>;
+		};
+		version2.schemaVersion = 2;
+		for (const progress of Object.values(version2.presets)) {
+			delete progress.extrasEnabled;
+			delete (progress.stamps as Record<string, unknown>).extrasEnabled;
+		}
+
+		const migrated = migratePersistedState(version2);
+
+		expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+		expect(migrated.presets.world.extrasEnabled).toBe(false);
+		expect(migrated.presets.world.stamps.extrasEnabled).toEqual(ORIGIN_STAMP);
+		expect(migrated.presets.world.selected["world-gl"]).toEqual(
+			current.presets.world.selected["world-gl"],
+		);
+	});
+
 	it("migrates a version-1 record and gives every field the origin stamp", () => {
 		const version1 = {
 			schemaVersion: 1,

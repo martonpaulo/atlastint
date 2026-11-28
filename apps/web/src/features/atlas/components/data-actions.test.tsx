@@ -244,9 +244,10 @@ describe("DataActions destructive confirmation", () => {
 		const user = userEvent.setup();
 		await openImportPreview(user);
 
-		// One application-wide row plus four per preset, across three presets.
+		// One application-wide row, four per preset across three presets, and one extra-regions
+		// row for World, the only preset with extras (#58).
 		const rows = screen.getAllByRole("row").slice(1);
-		expect(rows).toHaveLength(1 + 3 * 4);
+		expect(rows).toHaveLength(1 + 3 * 4 + 1);
 
 		const row = (name: RegExp) => screen.getByRole("row", { name });
 		expect(row(/Application . Active preset/)).toHaveTextContent("World");

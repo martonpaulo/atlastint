@@ -6,12 +6,14 @@ import { brazilPreset } from "@/features/atlas/presets/brazil";
 import { spainPreset } from "@/features/atlas/presets/spain";
 import { worldPreset } from "@/features/atlas/presets/world";
 import {
+	countExtras,
 	countSelectable,
 	createSelectionPolicy,
 	isKnown,
 	isSelectable,
 	partitionStoredIds,
 	selectableChildren,
+	visibleSelection,
 } from "@/features/atlas/selection-policy";
 import { entity, mixedManifest } from "@/test/mixed-preset";
 
@@ -82,13 +84,44 @@ describe("selection policy", () => {
 		expect(countSelectable(policy, stored)).toBe(1);
 	});
 
-	it("tells an unknown ID apart from a known but unavailable one", () => {
+	it("drops only unknown IDs: a known extra stays stored even while hidden (#58)", () => {
 		expect(
 			partitionStoredIds(policy, ["mx-a", "mx-territory", "mx-nowhere"]),
 		).toEqual({
 			unknownIds: ["mx-nowhere"],
-			unavailableIds: ["mx-territory"],
+			unavailableIds: [],
 		});
+	});
+
+	it("makes extras selectable only while the option is on, and counts them apart (#58)", () => {
+		const on = createSelectionPolicy(mixedManifest, true);
+		expect(on).toBe(createSelectionPolicy(mixedManifest, true));
+		expect(on).not.toBe(policy);
+		expect(isSelectable(policy, "mx-territory")).toBe(false);
+		expect(isSelectable(on, "mx-territory")).toBe(true);
+		expect(on.primaryTotal).toBe(policy.primaryTotal);
+		const stored = {
+			"mx-a": {
+				selectedAt: "2026-07-24T12:00:00.000Z",
+				order: 1,
+				stamp: ORIGIN_STAMP,
+			},
+			"mx-territory": {
+				selectedAt: "2026-07-24T12:00:01.000Z",
+				order: 2,
+				stamp: ORIGIN_STAMP,
+			},
+		};
+		expect(countSelectable(on, stored)).toBe(1);
+		expect(countExtras(on, stored)).toBe(1);
+		expect(countExtras(policy, stored)).toBe(0);
+		expect(Object.keys(visibleSelection(policy, stored))).toEqual(["mx-a"]);
+		expect(visibleSelection(on, stored)).toBe(stored);
+		// A parent stays a count of the total, so it never reaches an extra.
+		for (const parent of mixedManifest.parents)
+			expect(selectableChildren(on, parent)).toEqual(
+				selectableChildren(policy, parent),
+			);
 	});
 
 	it("derives one policy per manifest instead of one per call", () => {

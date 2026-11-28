@@ -10,9 +10,14 @@ import {
 	sanitizeUnknownEntityIds,
 	selectionMetadataSchema,
 } from "@/features/atlas/persistence-schema";
-import { createSelectionPolicy } from "@/features/atlas/selection-policy";
+import {
+	countSelectable,
+	createSelectionPolicy,
+} from "@/features/atlas/selection-policy";
 
-export const EXPORT_SCHEMA_VERSION = 3;
+export const EXPORT_SCHEMA_VERSION = 4;
+/** The last envelope that held state schema 2, before extra marking (#58); its state migrates. */
+const PRE_EXTRAS_EXPORT_SCHEMA_VERSION = 3;
 
 const boundedKey = z.string().min(1).max(importLimits.maxKeyLength);
 
@@ -83,6 +88,10 @@ const legacyEnvelopeFields = {
 const importEnvelopeSchema = z.discriminatedUnion("schemaVersion", [
 	z.object({ ...legacyEnvelopeFields, schemaVersion: z.literal(1) }),
 	z.object({ ...legacyEnvelopeFields, schemaVersion: z.literal(2) }),
+	z.object({
+		...importEnvelopeFields,
+		schemaVersion: z.literal(PRE_EXTRAS_EXPORT_SCHEMA_VERSION),
+	}),
 	z.object({
 		...importEnvelopeFields,
 		schemaVersion: z.literal(EXPORT_SCHEMA_VERSION),
@@ -173,7 +182,7 @@ export function validateImportText(
 		const sanitized = sanitizeUnknownEntityIds(
 			state,
 			id,
-			createSelectionPolicy(manifest).selectableIds,
+			createSelectionPolicy(manifest).retainableIds,
 		);
 		state = sanitized.state;
 		unknownIds[id] = sanitized.removedIds;
@@ -187,7 +196,10 @@ export function validateImportText(
 			presets: Object.entries(manifests).map(([id, manifest]) => ({
 				id,
 				name: manifest.shortName,
-				selectedCount: Object.keys(state.presets[id].selected).length,
+				selectedCount: countSelectable(
+					createSelectionPolicy(manifest),
+					state.presets[id].selected,
+				),
 				total: manifest.primaryTotal,
 			})),
 			unknownIds,

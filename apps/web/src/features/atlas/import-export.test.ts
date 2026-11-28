@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import legacyV1 from "@/features/atlas/fixtures/export-v1.json";
 import legacyV2 from "@/features/atlas/fixtures/export-v2.json";
+import legacyV3 from "@/features/atlas/fixtures/export-v3.json";
 
 import {
 	createAtlasExport,
@@ -25,7 +26,7 @@ const manifests = {
 };
 
 describe("import and export", () => {
-	it("does not import contextual land as selected progress", () => {
+	it("keeps an extra region's mark and colour but never counts it in the total (#58)", () => {
 		const state = createDefaultState();
 		state.presets.world.selected["world-gl"] = {
 			selectedAt: "2026-09-01T00:00:00.000Z",
@@ -36,18 +37,18 @@ describe("import and export", () => {
 		const result = validateImportText(serializeAtlasExport(state), manifests);
 		expect(result.ok).toBe(true);
 		if (result.ok) {
-			expect(result.preview.state.presets.world.selected).not.toHaveProperty(
+			expect(result.preview.state.presets.world.selected).toHaveProperty(
 				"world-gl",
 			);
-			expect(
-				result.preview.state.presets.world.customColors,
-			).not.toHaveProperty("world-gl");
+			expect(result.preview.state.presets.world.customColors).toHaveProperty(
+				"world-gl",
+			);
 			expect(
 				result.preview.presets.find((p) => p.id === "world")?.selectedCount,
 			).toBe(0);
 		}
 	});
-	it.each([legacyV1, legacyV2])(
+	it.each([legacyV1, legacyV2, legacyV3])(
 		"imports historical export schema $schemaVersion",
 		(payload) => {
 			const result = validateImportText(JSON.stringify(payload), manifests);
@@ -57,6 +58,8 @@ describe("import and export", () => {
 					result.preview.state.presets.world.selected["world-ml"].order,
 				).toBe(1);
 				expect(result.preview).not.toHaveProperty("applicationVersion");
+				// Files from before #58 had no extra marking, so the option starts off.
+				expect(result.preview.state.presets.world.extrasEnabled).toBe(false);
 			}
 		},
 	);
@@ -98,7 +101,7 @@ describe("import and export", () => {
 			createDefaultState(),
 			new Date("2026-07-24T12:00:00.000Z"),
 		);
-		expect(exported.schemaVersion).toBe(3);
+		expect(exported.schemaVersion).toBe(4);
 		expect(exported).not.toHaveProperty("applicationVersion");
 		expect(JSON.stringify(exported)).not.toContain("coordinates");
 	});

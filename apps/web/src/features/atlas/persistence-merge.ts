@@ -100,6 +100,10 @@ export function mergeProgress(
 		{ value: left.projection, stamp: left.stamps.projection },
 		{ value: right.projection, stamp: right.stamps.projection },
 	);
+	const extrasEnabled = pickLater(
+		{ value: left.extrasEnabled, stamp: left.stamps.extrasEnabled },
+		{ value: right.extrasEnabled, stamp: right.stamps.extrasEnabled },
+	);
 
 	return {
 		selected: presence.selected,
@@ -107,9 +111,11 @@ export function mergeProgress(
 		fillMode: fillMode.value,
 		customColors,
 		projection: projection.value,
+		extrasEnabled: extrasEnabled.value,
 		stamps: {
 			fillMode: fillMode.stamp,
 			projection: projection.stamp,
+			extrasEnabled: extrasEnabled.stamp,
 			customColors: customColorStamps,
 		},
 	};
@@ -166,6 +172,7 @@ export function greatestStamp(state: PersistedState): Stamp {
 	for (const progress of Object.values(state.presets)) {
 		greatest = laterStamp(greatest, progress.stamps.fillMode);
 		greatest = laterStamp(greatest, progress.stamps.projection);
+		greatest = laterStamp(greatest, progress.stamps.extrasEnabled);
 		for (const stamp of Object.values(progress.stamps.customColors))
 			greatest = laterStamp(greatest, stamp);
 		for (const { stamp } of Object.values(progress.selected))
@@ -203,6 +210,7 @@ export function restamp(state: PersistedState, stamp: Stamp): PersistedState {
 					stamps: {
 						fillMode: stamp,
 						projection: stamp,
+						extrasEnabled: stamp,
 						customColors: Object.fromEntries(
 							Object.keys(progress.customColors).map((entityId) => [
 								entityId,

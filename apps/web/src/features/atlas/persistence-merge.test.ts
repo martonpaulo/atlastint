@@ -186,6 +186,21 @@ describe("cross-tab convergence", () => {
 		expect(merged.presets.world.customColors["world-fr"]).toBe("#aabbcc");
 	});
 
+	it("merges the extra marking option by its stamp (#58)", () => {
+		const base = createDefaultState();
+		const later = structuredClone(base);
+		later.presets.world.extrasEnabled = true;
+		later.presets.world.stamps.extrasEnabled = { counter: 5, actor: "bbbb" };
+
+		expect(mergeStates(base, later).presets.world.extrasEnabled).toBe(true);
+		expect(mergeStates(later, base).presets.world.extrasEnabled).toBe(true);
+		expect(greatestStamp(later)).toEqual({ counter: 5, actor: "bbbb" });
+		expect(
+			restamp(later, { counter: 9, actor: "cccc" }).presets.world.stamps
+				.extrasEnabled,
+		).toEqual({ counter: 9, actor: "cccc" });
+	});
+
 	it("merges independent children of the same parent group", () => {
 		const andalusia = spainPreset.manifest.parents.find(
 			({ id }) => id === "es-andalusia",
