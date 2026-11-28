@@ -178,22 +178,25 @@ function MapCanvas({
 			ref={mapFrameRef}
 			className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-map-border bg-map-surface shadow-map"
 		>
+			{/* The name is a label and the description sits outside the SVG: a root SVG `<title>`
+			    is also the browser's native tooltip, which every region inherits and which then
+			    covers the application tooltip (#60). */}
+			<p id="atlas-map-description" className="sr-only">
+				Interactive map of {manifest.primaryTotal} selectable regions
+				{policy.extrasEnabled
+					? ` and ${policy.extraIds.size} extra regions`
+					: null}
+				. Use the adjacent searchable list for full keyboard access.
+			</p>
 			<svg
 				ref={svgRef}
 				viewBox={layout.viewBox}
 				className="block size-full cursor-grab touch-none active:cursor-grabbing"
 				role="img"
-				aria-labelledby="atlas-map-title atlas-map-description"
+				aria-label={manifest.name}
+				aria-describedby="atlas-map-description"
 				data-testid="atlas-map"
 			>
-				<title id="atlas-map-title">{manifest.name}</title>
-				<desc id="atlas-map-description">
-					Interactive map of {manifest.primaryTotal} selectable regions
-					{policy.extrasEnabled
-						? ` and ${policy.extraIds.size} extra regions`
-						: null}
-					. Use the adjacent searchable list for full keyboard access.
-				</desc>
 				<defs>
 					{/* Unavailable geography is hatched rather than only tinted, so it stays
 					    distinguishable without relying on colour. */}

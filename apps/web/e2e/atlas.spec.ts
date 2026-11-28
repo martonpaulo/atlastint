@@ -876,3 +876,23 @@ test("shows a cursor that matches each control's available action (#54)", async 
 		await row.evaluate((element) => getComputedStyle(element).pointerEvents),
 	).not.toBe("none");
 });
+
+test("gives a map region one tooltip, with no native title under it (#60)", async ({
+	page,
+}) => {
+	await selectPreset(page, "Spain");
+	const map = page.getByTestId("atlas-map");
+	// A root SVG title is inherited as every region's native tooltip.
+	await expect(map.locator("title")).toHaveCount(0);
+	await expect(map.locator("[title]")).toHaveCount(0);
+	// The map keeps the preset's name, the one its heading shows.
+	const name = await page.getByRole("heading", { level: 1 }).textContent();
+	await expect(map).toHaveAccessibleName(name ?? "");
+	await expect(map).toHaveAccessibleDescription(
+		/^Interactive map of \d+ selectable regions\. Use the adjacent searchable list/,
+	);
+
+	await page.locator('[data-entity-id="es-52"]').hover();
+	const tooltip = page.locator('[data-visible="true"]');
+	await expect(tooltip).toContainText("Melilla");
+});
