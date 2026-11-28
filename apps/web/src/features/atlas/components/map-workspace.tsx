@@ -172,6 +172,13 @@ function MapCanvas({
 	const hoveredEntity = hoveredEntityId
 		? entityById.get(hoveredEntityId)
 		: undefined;
+	// Unavailable geography makes no hover promise.
+	const hoveredGeometry =
+		hoveredEntityId && isSelectable(policy, hoveredEntityId)
+			? renderedEntities.find(
+					({ feature }) => feature.properties.id === hoveredEntityId,
+				)
+			: undefined;
 
 	return (
 		<div
@@ -288,6 +295,20 @@ function MapCanvas({
 							);
 						})}
 					</g>
+					<g>
+						{renderedEntities.map(({ feature, path }) =>
+							selection[feature.properties.id] !== undefined ? (
+								<path
+									key={feature.properties.id}
+									d={path}
+									className="map-outline"
+									data-state="selected"
+									data-outline-of={feature.properties.id}
+									vectorEffect="non-scaling-stroke"
+								/>
+							) : null,
+						)}
+					</g>
 					<g className="map-parent-boundaries">
 						{renderedParents.map(({ feature, path }) => (
 							<path
@@ -296,6 +317,26 @@ function MapCanvas({
 								vectorEffect="non-scaling-stroke"
 							/>
 						))}
+					</g>
+					<g>
+						{hoveredGeometry ? (
+							<path
+								d={hoveredGeometry.path}
+								className="map-outline"
+								data-state="hover"
+								data-outline-of={hoveredGeometry.feature.properties.id}
+								vectorEffect="non-scaling-stroke"
+							/>
+						) : null}
+						{focusedGeometry ? (
+							<path
+								d={focusedGeometry.path}
+								className="map-outline"
+								data-state="focus"
+								data-outline-of={focusedGeometry.feature.properties.id}
+								vectorEffect="non-scaling-stroke"
+							/>
+						) : null}
 					</g>
 					{focusedGeometry ? (
 						<g

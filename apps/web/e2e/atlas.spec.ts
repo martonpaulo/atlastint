@@ -896,3 +896,43 @@ test("gives a map region one tooltip, with no native title under it (#60)", asyn
 	const tooltip = page.locator('[data-visible="true"]');
 	await expect(tooltip).toContainText("Melilla");
 });
+
+test("paints a state outline above every region, so no neighbour covers it (#61)", async ({
+	page,
+}) => {
+	await selectPreset(page, "Brazil");
+	const map = page.getByTestId("atlas-map");
+	// Bahia: most of its shared edges belong to neighbours painted after it.
+	await page.locator('[data-entity-id="br-ba"]').click();
+	const outlineFollowsEveryRegion = (state: string) =>
+		map.evaluate((svg, wanted) => {
+			const outline = svg.querySelector(
+				`.map-outline[data-state="${wanted}"][data-outline-of="br-ba"]`,
+			);
+			if (!outline) return false;
+			return [...svg.querySelectorAll(".map-entity")].every(
+				(region) =>
+					region.compareDocumentPosition(outline) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+		}, state);
+	await page.mouse.move(0, 0);
+	expect(await outlineFollowsEveryRegion("selected")).toBe(true);
+	expect(await outlineFollowsEveryRegion("focus")).toBe(true);
+	await page.locator('[data-entity-id="br-ba"]').hover();
+	expect(await outlineFollowsEveryRegion("hover")).toBe(true);
+
+	// The outline keeps one width at any zoom.
+	const width = () =>
+		map
+			.locator('.map-outline[data-state="selected"]')
+			.evaluate((path) => getComputedStyle(path).strokeWidth);
+	const fitWidth = await width();
+	await page.getByRole("button", { name: "Zoom in" }).click();
+	expect(await width()).toBe(fitWidth);
+
+	// Unavailable geography still makes no hover promise.
+	await selectPreset(page, "World");
+	await page.locator('[data-entity-id="world-gl"]').hover();
+	await expect(map.locator('.map-outline[data-state="hover"]')).toHaveCount(0);
+});

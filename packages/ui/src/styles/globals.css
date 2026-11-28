@@ -468,26 +468,33 @@
 		stroke var(--duration-fast) var(--ease-standard),
 		opacity var(--duration-fast) var(--ease-standard);
 }
-.map-entity:hover {
-	stroke: var(--map-hover);
-	stroke-width: 1.6;
+/*
+ * State outlines are their own layer above every region (#61). Drawn on the region itself, a
+ * neighbour painted later covered half of the stroke on each shared edge, so one outline
+ * looked thick on some edges and thin on others. Selected outlines sit under the parent
+ * boundaries, which keep their place in the hierarchy; hover and focus sit above them.
+ */
+.map-outline {
+	pointer-events: none;
+	fill: none;
+	stroke-linejoin: round;
 }
-.map-entity[data-selected] {
+.map-outline[data-state="selected"] {
 	stroke: color-mix(in oklch, var(--map-parent-boundary), transparent 5%);
 	stroke-width: 1.05;
 }
-.map-entity[data-focused] {
+.map-outline[data-state="hover"] {
+	stroke: var(--map-hover);
+	stroke-width: 1.6;
+}
+.map-outline[data-state="focus"] {
 	stroke: var(--map-focus);
 	stroke-width: 2.4;
 }
-/* Visible, but not selectable: no pointer affordance and no hover promise. A drag from it
+/* Visible, but not selectable: no pointer affordance and no hover outline. A drag from it
    still pans the map, so it shows the map's own grab cursor (#54). */
 .map-entity[data-unavailable] {
 	cursor: inherit;
-}
-.map-entity[data-unavailable]:hover {
-	stroke: var(--map-boundary);
-	stroke-width: 0.7;
 }
 /* The selection-order scale, drawn in the same lightness endpoints the map uses. */
 .legend-scale {
