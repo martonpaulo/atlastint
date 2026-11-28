@@ -61,6 +61,18 @@ describe("AtlasSidebar", () => {
 		expect(france).toHaveAttribute("aria-checked", "true");
 	});
 
+	it("shows a Spanish row's readable code and community, not its INE number (#63)", () => {
+		useAtlasStore.setState((state) => ({
+			...state,
+			data: { ...state.data, activePresetId: "spain" },
+		}));
+		render(
+			<AtlasSidebar preset={spainPreset} onFocusEntity={() => undefined} />,
+		);
+		expect(screen.getByText("VI · Basque Country")).toBeVisible();
+		expect(screen.queryByText(/^01 ·/)).toBeNull();
+	});
+
 	it("exposes a mixed Spanish parent after partially deselecting a child", async () => {
 		const user = userEvent.setup();
 		useAtlasStore.setState((state) => ({

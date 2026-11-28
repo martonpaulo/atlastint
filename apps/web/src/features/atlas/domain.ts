@@ -47,6 +47,7 @@ export const entityManifestSchema = z.object({
 	name: z.string().min(1),
 	localNames: z.array(z.string()),
 	aliases: z.array(z.string()),
+	/** The first code is the one a row shows; every code matches a search (#63). */
 	codes: z.array(z.string()),
 	groupId: z.string().min(1),
 	groupName: z.string().min(1),

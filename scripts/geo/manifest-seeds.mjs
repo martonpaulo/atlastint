@@ -315,59 +315,61 @@ const spainParents = spainParentRows.map(([key, name, aliases]) => ({
 	childIds: [],
 }));
 
+// INE province number | ISO 3166-2:ES subdivision code without the `ES-` prefix (#63) | name | parent | aliases.
+// The ISO code is the readable code each row shows; the INE number stays the stable id and a search code.
 const spainRows = `
-01|Araba / Álava|basque-country|Araba;Álava
-02|Albacete|castile-la-mancha
-03|Alacant / Alicante|valencian-community|Alacant;Alicante
-04|Almería|andalusia
-05|Ávila|castile-and-leon
-06|Badajoz|extremadura
-07|Illes Balears|balearic-islands|Islas Baleares;Balearic Islands
-08|Barcelona|catalonia
-09|Burgos|castile-and-leon
-10|Cáceres|extremadura
-11|Cádiz|andalusia
-12|Castelló / Castellón|valencian-community|Castelló;Castellón
-13|Ciudad Real|castile-la-mancha
-14|Córdoba|andalusia
-15|A Coruña|galicia|La Coruña
-16|Cuenca|castile-la-mancha
-17|Girona|catalonia|Gerona
-18|Granada|andalusia
-19|Guadalajara|castile-la-mancha
-20|Gipuzkoa|basque-country|Guipúzcoa
-21|Huelva|andalusia
-22|Huesca|aragon
-23|Jaén|andalusia
-24|León|castile-and-leon
-25|Lleida|catalonia|Lérida
-26|La Rioja|la-rioja
-27|Lugo|galicia
-28|Madrid|madrid
-29|Málaga|andalusia
-30|Murcia|murcia
-31|Navarra / Nafarroa|navarre|Navarra;Nafarroa
-32|Ourense|galicia|Orense
-33|Asturias|asturias
-34|Palencia|castile-and-leon
-35|Las Palmas|canary-islands
-36|Pontevedra|galicia
-37|Salamanca|castile-and-leon
-38|Santa Cruz de Tenerife|canary-islands|Tenerife
-39|Cantabria|cantabria
-40|Segovia|castile-and-leon
-41|Sevilla|andalusia|Seville
-42|Soria|castile-and-leon
-43|Tarragona|catalonia
-44|Teruel|aragon
-45|Toledo|castile-la-mancha
-46|València / Valencia|valencian-community|València;Valencia
-47|Valladolid|castile-and-leon
-48|Bizkaia|basque-country|Vizcaya
-49|Zamora|castile-and-leon
-50|Zaragoza|aragon
-51|Ceuta|ceuta
-52|Melilla|melilla
+01|VI|Araba / Álava|basque-country|Araba;Álava
+02|AB|Albacete|castile-la-mancha
+03|A|Alacant / Alicante|valencian-community|Alacant;Alicante
+04|AL|Almería|andalusia
+05|AV|Ávila|castile-and-leon
+06|BA|Badajoz|extremadura
+07|PM|Illes Balears|balearic-islands|Islas Baleares;Balearic Islands
+08|B|Barcelona|catalonia
+09|BU|Burgos|castile-and-leon
+10|CC|Cáceres|extremadura
+11|CA|Cádiz|andalusia
+12|CS|Castelló / Castellón|valencian-community|Castelló;Castellón
+13|CR|Ciudad Real|castile-la-mancha
+14|CO|Córdoba|andalusia
+15|C|A Coruña|galicia|La Coruña
+16|CU|Cuenca|castile-la-mancha
+17|GI|Girona|catalonia|Gerona
+18|GR|Granada|andalusia
+19|GU|Guadalajara|castile-la-mancha
+20|SS|Gipuzkoa|basque-country|Guipúzcoa
+21|H|Huelva|andalusia
+22|HU|Huesca|aragon
+23|J|Jaén|andalusia
+24|LE|León|castile-and-leon
+25|L|Lleida|catalonia|Lérida
+26|LO|La Rioja|la-rioja
+27|LU|Lugo|galicia
+28|M|Madrid|madrid
+29|MA|Málaga|andalusia
+30|MU|Murcia|murcia
+31|NA|Navarra / Nafarroa|navarre|Navarra;Nafarroa
+32|OR|Ourense|galicia|Orense
+33|O|Asturias|asturias
+34|P|Palencia|castile-and-leon
+35|GC|Las Palmas|canary-islands
+36|PO|Pontevedra|galicia
+37|SA|Salamanca|castile-and-leon
+38|TF|Santa Cruz de Tenerife|canary-islands|Tenerife
+39|S|Cantabria|cantabria
+40|SG|Segovia|castile-and-leon
+41|SE|Sevilla|andalusia|Seville
+42|SO|Soria|castile-and-leon
+43|T|Tarragona|catalonia
+44|TE|Teruel|aragon
+45|TO|Toledo|castile-la-mancha
+46|V|València / Valencia|valencian-community|València;Valencia
+47|VA|Valladolid|castile-and-leon
+48|BI|Bizkaia|basque-country|Vizcaya
+49|ZA|Zamora|castile-and-leon
+50|Z|Zaragoza|aragon
+51|CE|Ceuta|ceuta
+52|ML|Melilla|melilla
 `
 	.trim()
 	.split("\n");
@@ -380,7 +382,7 @@ const spainInsets = new Map([
 ]);
 
 const spainEntities = spainRows.map((row) => {
-	const [code, name, parentKey, aliases] = row.split("|");
+	const [code, isoCode, name, parentKey, aliases] = row.split("|");
 	const parent = spainParents.find(({ id }) => id === `es-${parentKey}`);
 	if (!parent) throw new Error(`Unknown Spain parent: ${parentKey}`);
 	const id = `es-${code}`;
@@ -391,7 +393,7 @@ const spainEntities = spainRows.map((row) => {
 		name,
 		localNames: splitAliases(aliases),
 		aliases: splitAliases(aliases),
-		codes: [code],
+		codes: [isoCode, code],
 		groupId: parent.id,
 		groupName: parent.name,
 		groupAliases: parent.aliases,

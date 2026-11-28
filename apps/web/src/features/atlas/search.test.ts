@@ -21,6 +21,29 @@ describe("search", () => {
 		).toEqual(["world-cg", "world-cd"]);
 	});
 
+	it("finds a Spanish province by its ISO code and by its INE number (#63)", () => {
+		const entities = spainPreset.manifest.entities;
+		expect(searchEntities(entities, "VI")[0]?.id).toBe("es-01");
+		expect(searchEntities(entities, "01")[0]?.id).toBe("es-01");
+		expect(searchEntities(entities, "SS")[0]?.id).toBe("es-20");
+		expect(searchEntities(entities, "alava")[0]?.id).toBe("es-01");
+		expect(searchEntities(entities, "Lerida")[0]?.id).toBe("es-25");
+		expect(searchEntities(entities, "ML")[0]?.id).toBe("es-52");
+	});
+
+	it("gives every Spanish entry one distinct readable code before its INE number (#63)", () => {
+		const entities = spainPreset.manifest.entities;
+		expect(entities).toHaveLength(52);
+		for (const entity of entities) {
+			expect(entity.codes).toEqual([
+				expect.stringMatching(/^[A-Z]{1,2}$/),
+				entity.id.slice("es-".length),
+			]);
+			expect(entity.geometryId).toBe(entity.id.slice("es-".length));
+		}
+		expect(new Set(entities.map(({ codes }) => codes[0])).size).toBe(52);
+	});
+
 	it("finds aliases, parent context, local names, and abbreviations", () => {
 		expect(
 			searchEntities(worldPreset.manifest.entities, "Ivory Coast")[0]?.id,

@@ -189,6 +189,7 @@ Validate at build time or in the preprocessing pipeline that:
 - Use clearly labeled insets where required for legibility.
 - Support Spanish names and relevant co-official local names and aliases.
 - Use official or official-derived IGN/CNIG or INE boundary data.
+- Identify each entry by its INE province number (`es-01`), which also stays a search code. Each row shows the entry's ISO 3166-2:ES subdivision code without the `ES-` prefix (`VI` for Araba / Álava); the codes were checked against the Debian `iso-codes` ISO 3166-2 data ([#63](https://github.com/martonpaulo/atlastint/issues/63)).
 
 ## Geographic preprocessing
 

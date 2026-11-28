@@ -172,7 +172,7 @@ function EntityRow({
 						)}
 					</span>
 					<span className="mt-0.5 block truncate text-metadata text-muted-foreground">
-						{entity.codes.join(" · ")} · {entity.groupName}
+						{[entity.codes[0], entity.groupName].filter(Boolean).join(" · ")}
 					</span>
 				</span>
 			</button>
