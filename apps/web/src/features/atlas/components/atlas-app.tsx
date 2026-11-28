@@ -33,6 +33,9 @@ import { useAtlasStore } from "@/features/atlas/store";
 const workspaceColumns =
 	"grid min-h-0 grid-cols-[clamp(310px,24vw,336px)_minmax(0,1fr)]";
 
+/** The first workspace control; entering from the welcome hands focus to it (#64). */
+export const presetSelectId = "map-preset";
+
 type PresetLoadState =
 	| { status: "loading" }
 	| { status: "ready"; preset: LoadedPreset; geometry: GeometryBundle }
@@ -107,6 +110,7 @@ export function AtlasApp() {
 					<label className="flex min-w-0 items-center gap-2 text-field-label text-muted-foreground">
 						<span className="sr-only">Map preset</span>
 						<select
+							id={presetSelectId}
 							className="atlas-select focus-ring"
 							data-variant="toolbar"
 							aria-label="Map preset"

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { AtlasApp } from "@/features/atlas/components/atlas-app";
 import { ViewportGate } from "@/features/atlas/components/viewport-gate";
+import { WelcomeGate } from "@/features/atlas/components/welcome-screen";
 import { useAtlasStore } from "@/features/atlas/store";
 
 /**
@@ -19,7 +20,9 @@ export function AtlasWorkspace() {
 
 	return (
 		<ViewportGate>
-			<AtlasApp />
+			<WelcomeGate>
+				<AtlasApp />
+			</WelcomeGate>
 		</ViewportGate>
 	);
 }

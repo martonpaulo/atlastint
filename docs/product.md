@@ -18,6 +18,7 @@ The product should make the geographic identity of every selectable region clear
 - Preserve independent progress and preferences for each preset across reloads.
 - Export validated, geometry-free progress and preview it before destructive replacement.
 - Complete the core workflow with keyboard and screen-reader-accessible controls.
+- Meet a one-screen welcome on the first visit, and again after «Reset everything», never on a returning visit ([#64](https://github.com/martonpaulo/atlastint/issues/64)).
 
 ## Non-goals
 

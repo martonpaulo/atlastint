@@ -36,6 +36,12 @@ import {
 	selectableChildren,
 } from "@/features/atlas/selection-policy";
 import { createActorId, LamportClock } from "@/features/atlas/sync";
+import {
+	browserStorage,
+	completeWelcome,
+	openWelcome,
+	requestWelcome,
+} from "@/features/atlas/welcome";
 
 interface AtlasStore {
 	data: PersistedState;
@@ -45,6 +51,9 @@ interface AtlasStore {
 	incompatibleRecord?: string;
 	storageNotice?: string;
 	announcement: string;
+	/** The first-visit welcome shows in place of the workspace (#64). */
+	welcomeOpen: boolean;
+	dismissWelcome: () => void;
 	initialize: () => () => void;
 	setActivePreset: (id: PresetId) => void;
 	sanitizePreset: (policy: SelectionPolicy) => void;
@@ -176,6 +185,11 @@ export const useAtlasStore = create<AtlasStore>((set, get) => {
 		hydrated: false,
 		persistenceMode: "durable",
 		announcement: "",
+		welcomeOpen: false,
+		dismissWelcome() {
+			completeWelcome(browserStorage());
+			set({ welcomeOpen: false });
+		},
 		initialize() {
 			// Hydrate exactly once per session. A later call — a remount, a second lifecycle, a
 			// StrictMode double effect — must never treat storage as newer than the in-memory
@@ -191,6 +205,7 @@ export const useAtlasStore = create<AtlasStore>((set, get) => {
 					persistenceMode: result.mode,
 					incompatibleRecord: result.incompatibleRecord,
 					storageNotice: result.message,
+					welcomeOpen: openWelcome(browserStorage()),
 				});
 			}
 			if (typeof window === "undefined") return () => undefined;
@@ -440,6 +455,9 @@ export const useAtlasStore = create<AtlasStore>((set, get) => {
 				};
 			}
 			commit(cleared, "All local progress reset.");
+			// Owner decision D6: «Reset everything» returns AtlasTint to its first visit.
+			requestWelcome(browserStorage());
+			set({ welcomeOpen: true });
 		},
 		replaceData(data, message) {
 			// An imported file was stamped by whichever device produced it, and those counters

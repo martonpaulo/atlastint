@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { Geometry } from "geojson";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +8,7 @@ import { type GeometryBundle, loadGeometry } from "@/features/atlas/geometry";
 import { STORAGE_KEY } from "@/features/atlas/persistence-schema";
 import { worldPreset } from "@/features/atlas/presets/world";
 import { resetAtlasPersistence, useAtlasStore } from "@/features/atlas/store";
+import { WELCOME_KEY } from "@/features/atlas/welcome";
 
 const point: Geometry = { type: "Point", coordinates: [0, 0] };
 
@@ -47,7 +49,16 @@ vi.mock("@/features/atlas/geometry", async (importOriginal) => {
 
 beforeEach(() => {
 	vi.mocked(loadGeometry).mockResolvedValue(matchingWorldGeometry());
+	// These cases are about the workspace, so the visitor has already entered it (#64).
+	window.localStorage.setItem(WELCOME_KEY, "done");
 });
+
+/** Without readable storage every session opens on the welcome, so enter the atlas first. */
+async function enterAtlas() {
+	await userEvent.click(
+		await screen.findByRole("button", { name: "Open the atlas" }),
+	);
+}
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -67,6 +78,7 @@ describe("AtlasApp storage state", () => {
 			throw new DOMException("Denied");
 		});
 		render(<AtlasWorkspace />);
+		await enterAtlas();
 		expect(
 			await screen.findByText(/could not read browser storage/i),
 		).toBeInTheDocument();
@@ -98,6 +110,7 @@ describe("AtlasApp persistence status", () => {
 			throw new DOMException("Denied");
 		});
 		render(<AtlasWorkspace />);
+		await enterAtlas();
 		expect(await screen.findByText("This session only")).toBeInTheDocument();
 	});
 });

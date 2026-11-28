@@ -2,10 +2,24 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
 
+/** A clean browser opens on the first-visit welcome (#64); enter the atlas from it. */
+const enterButton = (page: Page) =>
+	page.getByRole("button", { name: "Open the atlas" });
+
+async function enterAtlas(page: Page) {
+	await enterButton(page).click();
+}
+
+async function resetEverything(page: Page) {
+	await page.getByRole("button", { name: "Reset all", exact: true }).click();
+	await page.getByRole("button", { name: "Reset everything" }).click();
+}
+
 async function openCleanAtlas(page: Page) {
 	await page.goto("/");
 	await page.evaluate(() => localStorage.clear());
 	await page.reload();
+	await enterAtlas(page);
 	await expect(
 		page.getByRole("heading", { name: "World sovereign states" }),
 	).toBeVisible();
@@ -427,6 +441,7 @@ test("renders light whatever the system or a stored appearance says", async ({
 	});
 	await page.evaluate(() => localStorage.clear());
 	await page.reload();
+	await enterAtlas(page);
 	await expectLight(lightSurface);
 	const firstPaint = await page.evaluate(() =>
 		sessionStorage.getItem("first-paint"),
@@ -481,8 +496,8 @@ test("renders light whatever the system or a stored appearance says", async ({
 	await expect.poll(storedAppearance).toBe("light");
 
 	// Reset all, then a reload, still in dark mode.
-	await page.getByRole("button", { name: "Reset all", exact: true }).click();
-	await page.getByRole("button", { name: "Reset everything" }).click();
+	await resetEverything(page);
+	await enterAtlas(page);
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "0");
 	await expectLight(lightSurface);
 	await page.reload();
@@ -1011,4 +1026,34 @@ test("keeps the region-list scrollbar flush with the sidebar edge and themed (#6
 	expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(
 		0,
 	);
+});
+
+test("greets a first visit once, and again after Reset everything (#64)", async ({
+	page,
+}) => {
+	const welcome = page.getByRole("heading", { level: 1, name: "AtlasTint" });
+	const enter = enterButton(page);
+	await page.evaluate(() => localStorage.clear());
+	await page.reload();
+	await expect(welcome).toBeVisible();
+	await expect(enter).toBeFocused();
+	await expect(page.getByTestId("atlas-map")).toHaveCount(0);
+
+	// A reload before entering still owes the welcome.
+	await page.reload();
+	await expect(enter).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.getByLabel("Map preset", { exact: true })).toBeFocused();
+	await expect(page.getByTestId("atlas-map")).toBeVisible();
+
+	// A returning visit goes straight to the workspace.
+	await page.reload();
+	await expect(page.getByTestId("atlas-map")).toBeVisible();
+	await expect(welcome).toHaveCount(0);
+
+	await openStyleAndData(page);
+	await resetEverything(page);
+	await expect(enter).toBeVisible();
+	await page.reload();
+	await expect(enter).toBeVisible();
 });
