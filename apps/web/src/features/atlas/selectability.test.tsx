@@ -45,13 +45,13 @@ describe("selectability is enforced everywhere", () => {
 			<AtlasSidebar preset={mixedPreset} onFocusEntity={() => undefined} />,
 		);
 
-		const available = screen.getByRole("button", { name: /^MX-A/ });
-		const unavailable = screen.getByRole("button", { name: /^MX-TERRITORY/ });
+		const available = screen.getByRole("checkbox", { name: /^MX-A/ });
+		const unavailable = screen.getByRole("checkbox", { name: /^MX-TERRITORY/ });
 		expect(unavailable).toBeInTheDocument();
 		expect(unavailable).toBeDisabled();
 		// The unavailable state is not carried by colour alone.
 		expect(unavailable).toHaveTextContent("Not counted");
-		expect(unavailable).not.toHaveAttribute("aria-pressed");
+		expect(unavailable).toHaveAttribute("aria-checked", "false");
 
 		await user.click(unavailable);
 		expect(mixedProgress().selected["mx-territory"]).toBeUndefined();
@@ -186,7 +186,7 @@ describe("extra regions (#58)", () => {
 		await user.click(option);
 		expect(mixedProgress().extrasEnabled).toBe(true);
 
-		await user.click(screen.getByRole("button", { name: /^MX-TERRITORY/ }));
+		await user.click(screen.getByRole("checkbox", { name: /^MX-TERRITORY/ }));
 		expect(mixedProgress().selected["mx-territory"]).toBeDefined();
 		expect(screen.getByRole("progressbar")).toHaveAttribute("value", "0");
 		expect(screen.getByText(/extra, not counted in the total/)).toBeVisible();
@@ -200,7 +200,7 @@ describe("extra regions (#58)", () => {
 
 		await user.click(option);
 		expect(
-			screen.getByRole("button", { name: /^MX-TERRITORY/ }),
-		).toHaveAttribute("aria-pressed", "true");
+			screen.getByRole("checkbox", { name: /^MX-TERRITORY/ }),
+		).toHaveAttribute("aria-checked", "true");
 	});
 });

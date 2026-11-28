@@ -84,9 +84,9 @@ describe("empty region results explain themselves", () => {
 		).toBeInTheDocument();
 		await user.click(screen.getByRole("button", { name: "Show all" }));
 		expect(filterButton("all")).toHaveAttribute("aria-pressed", "true");
-		expect(screen.getAllByRole("button", { name: /·/ }).length).toBeGreaterThan(
-			0,
-		);
+		expect(
+			screen.getAllByRole("checkbox", { name: /·/ }).length,
+		).toBeGreaterThan(0);
 	});
 
 	it("says the query matched nothing, and offers to clear it", async () => {

@@ -33,8 +33,8 @@ test.beforeEach(async ({ page }) => {
 
 test("selects a world entity directly on the SVG map", async ({ page }) => {
 	await page.locator('[data-entity-id="world-ml"]').click();
-	await expect(page.getByRole("button", { name: /^Mali/ })).toHaveAttribute(
-		"aria-pressed",
+	await expect(page.getByRole("checkbox", { name: /^Mali/ })).toHaveAttribute(
+		"aria-checked",
 		"true",
 	);
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
@@ -47,12 +47,12 @@ test("selects through keyboard search and retains progress after reload", async 
 	await search.fill("sao tome");
 	await search.press("Enter");
 	await expect(
-		page.getByRole("button", { name: /^São Tomé and Príncipe/ }),
-	).toHaveAttribute("aria-pressed", "true");
+		page.getByRole("checkbox", { name: /^São Tomé and Príncipe/ }),
+	).toHaveAttribute("aria-checked", "true");
 	await page.reload();
 	await expect(
-		page.getByRole("button", { name: /^São Tomé and Príncipe/ }),
-	).toHaveAttribute("aria-pressed", "true");
+		page.getByRole("checkbox", { name: /^São Tomé and Príncipe/ }),
+	).toHaveAttribute("aria-checked", "true");
 });
 
 test("navigates the region list by keyboard and exits it with one Tab", async ({
@@ -77,8 +77,8 @@ test("navigates the region list by keyboard and exits it with one Tab", async ({
 	await page.keyboard.press("Enter");
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
 	await expect(
-		page.getByRole("button", { name: new RegExp(`^${activeName}`) }),
-	).toHaveAttribute("aria-pressed", "true");
+		page.getByRole("checkbox", { name: new RegExp(`^${activeName}`) }),
+	).toHaveAttribute("aria-checked", "true");
 
 	// One Tab leaves the whole result set instead of walking the remaining regions.
 	await page.keyboard.press("Tab");
@@ -91,14 +91,14 @@ test("navigates the region list by keyboard and exits it with one Tab", async ({
 });
 
 test("keeps each preset progress isolated when switching", async ({ page }) => {
-	await page.getByRole("button", { name: /^Spain/ }).click();
+	await page.getByRole("checkbox", { name: /^Spain/ }).click();
 	await selectPreset(page, "Brazil");
 	await page.getByRole("searchbox").fill("SP");
 	await page.getByRole("searchbox").press("Enter");
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
 	await selectPreset(page, "World");
-	await expect(page.getByRole("button", { name: /^Spain/ })).toHaveAttribute(
-		"aria-pressed",
+	await expect(page.getByRole("checkbox", { name: /^Spain/ })).toHaveAttribute(
+		"aria-checked",
 		"true",
 	);
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
@@ -107,13 +107,12 @@ test("keeps each preset progress isolated when switching", async ({ page }) => {
 test("changes world projection without losing selection and resets zoom", async ({
 	page,
 }) => {
-	await page.getByRole("button", { name: /^Portugal/ }).click();
+	await page.getByRole("checkbox", { name: /^Portugal/ }).click();
 	await page.getByRole("button", { name: "Zoom in" }).click();
 	await page.getByLabel("Projection").selectOption("robinson");
-	await expect(page.getByRole("button", { name: /^Portugal/ })).toHaveAttribute(
-		"aria-pressed",
-		"true",
-	);
+	await expect(
+		page.getByRole("checkbox", { name: /^Portugal/ }),
+	).toHaveAttribute("aria-checked", "true");
 	await expect(
 		page.locator('svg g[transform="translate(0,0) scale(1)"]').first(),
 	).toBeVisible();
@@ -129,7 +128,7 @@ test("selects a Spanish community and exposes mixed state after one province is 
 	});
 	await andalusia.check();
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "8");
-	await page.getByRole("button", { name: /^Cádiz/ }).click();
+	await page.getByRole("checkbox", { name: /^Cádiz/ }).click();
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "7");
 	const mixedAndalusia = page.getByRole("checkbox", {
 		name: /Andalusia, 7 of 8 selected/,
@@ -171,8 +170,8 @@ test("exports, previews, and reimports progress atomically", async ({
 		page.getByRole("heading", { name: "Review imported progress" }),
 	).toBeVisible();
 	await page.getByRole("button", { name: "Replace local data" }).click();
-	await expect(page.getByRole("button", { name: /^Canada/ })).toHaveAttribute(
-		"aria-pressed",
+	await expect(page.getByRole("checkbox", { name: /^Canada/ })).toHaveAttribute(
+		"aria-checked",
 		"true",
 	);
 });
@@ -258,15 +257,14 @@ test("merges independent selections made in two tabs of one browser", async ({
 	// France stays gone and Portugal survives: no resurrection, no loss.
 	for (const tab of [page, second]) {
 		await expect(tab.getByRole("progressbar")).toHaveAttribute("value", "2");
-		await expect(tab.getByRole("button", { name: /^France/ })).toHaveAttribute(
-			"aria-pressed",
-			"false",
-		);
 		await expect(
-			tab.getByRole("button", { name: /^Portugal/ }),
-		).toHaveAttribute("aria-pressed", "true");
-		await expect(tab.getByRole("button", { name: /^Spain/ })).toHaveAttribute(
-			"aria-pressed",
+			tab.getByRole("checkbox", { name: /^France/ }),
+		).toHaveAttribute("aria-checked", "false");
+		await expect(
+			tab.getByRole("checkbox", { name: /^Portugal/ }),
+		).toHaveAttribute("aria-checked", "true");
+		await expect(tab.getByRole("checkbox", { name: /^Spain/ })).toHaveAttribute(
+			"aria-checked",
 			"true",
 		);
 	}
@@ -343,10 +341,9 @@ test("keeps a selection made just before the viewport becomes unsupported", asyn
 	await page.setViewportSize({ width: 1280, height: 800 });
 
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
-	await expect(page.getByRole("button", { name: /^Portugal/ })).toHaveAttribute(
-		"aria-pressed",
-		"true",
-	);
+	await expect(
+		page.getByRole("checkbox", { name: /^Portugal/ }),
+	).toHaveAttribute("aria-checked", "true");
 
 	await page.reload();
 	await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
@@ -448,8 +445,8 @@ test("renders light whatever the system or a stored appearance says", async ({
 	});
 	await page.reload();
 	await expectLight(lightSurface);
-	await expect(page.getByRole("button", { name: /^Canada/ })).toHaveAttribute(
-		"aria-pressed",
+	await expect(page.getByRole("checkbox", { name: /^Canada/ })).toHaveAttribute(
+		"aria-checked",
 		"true",
 	);
 	await expect(page.getByRole("button", { name: /^Appearance/ })).toHaveCount(
@@ -476,8 +473,8 @@ test("renders light whatever the system or a stored appearance says", async ({
 		buffer: Buffer.from(JSON.stringify(fixture)),
 	});
 	await page.getByRole("button", { name: "Replace local data" }).click();
-	await expect(page.getByRole("button", { name: /^Mali/ })).toHaveAttribute(
-		"aria-pressed",
+	await expect(page.getByRole("checkbox", { name: /^Mali/ })).toHaveAttribute(
+		"aria-checked",
 		"true",
 	);
 	await expectLight(lightSurface);
@@ -714,8 +711,8 @@ for (const schemaVersion of [1, 2]) {
 		await expect(dialog).not.toContainText("AtlasTint 1.0.0");
 		await page.getByRole("button", { name: "Replace local data" }).click();
 		await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
-		await expect(page.getByRole("button", { name: /^Mali/ })).toHaveAttribute(
-			"aria-pressed",
+		await expect(page.getByRole("checkbox", { name: /^Mali/ })).toHaveAttribute(
+			"aria-checked",
 			"true",
 		);
 	});
@@ -757,7 +754,9 @@ test("renders all contextual World land without changing primary progress", asyn
 	}
 	const search = page.getByRole("searchbox");
 	await search.fill("Greenland");
-	await expect(page.getByRole("button", { name: /^Greenland/ })).toBeDisabled();
+	await expect(
+		page.getByRole("checkbox", { name: /^Greenland/ }),
+	).toBeDisabled();
 	await search.press("ArrowDown");
 	const locate = page.getByRole("button", { name: "Locate Greenland on map" });
 	await expect(locate).toBeFocused();
@@ -867,7 +866,7 @@ test("shows a cursor that matches each control's available action (#54)", async 
 
 	// A disabled control says so on its own hit target, not through a bypassed parent.
 	await page.getByRole("searchbox").fill("Greenland");
-	const row = page.getByRole("button", { name: /^Greenland/ });
+	const row = page.getByRole("checkbox", { name: /^Greenland/ });
 	await expect(row).toBeDisabled();
 	expect(
 		await row.evaluate((element) => getComputedStyle(element).cursor),
@@ -935,4 +934,39 @@ test("paints a state outline above every region, so no neighbour covers it (#61)
 	await selectPreset(page, "World");
 	await page.locator('[data-entity-id="world-gl"]').hover();
 	await expect(map.locator('.map-outline[data-state="hover"]')).toHaveCount(0);
+});
+
+test("draws a region row as one straight list item with a square checkbox (#62)", async ({
+	page,
+}) => {
+	await page.getByRole("searchbox").fill("France");
+	const row = page.locator("#entity-results li").filter({
+		has: page.getByRole("checkbox", { name: /^France/ }),
+	});
+	const background = () =>
+		row.evaluate((element) => getComputedStyle(element).backgroundColor);
+	const idle = await background();
+
+	// Hovering Locate highlights the whole row, and does not toggle the selection.
+	await page.getByRole("button", { name: "Locate France on map" }).hover();
+	expect(await background()).not.toBe(idle);
+	await expect(page.getByRole("checkbox", { name: /^France/ })).toHaveAttribute(
+		"aria-checked",
+		"false",
+	);
+
+	// Straight dividers: the row has no rounded corners, and its box is square.
+	expect(
+		await row.evaluate((element) => getComputedStyle(element).borderRadius),
+	).toBe("0px");
+	const box = row.locator('[data-selected][aria-hidden="true"]');
+	// A checkbox, not a radio: its corner radius stays well under half its side.
+	const { radius, side } = await box.evaluate((element) => {
+		const style = getComputedStyle(element);
+		return {
+			radius: Number.parseFloat(style.borderTopLeftRadius),
+			side: Number.parseFloat(style.width),
+		};
+	});
+	expect(radius).toBeLessThan(side / 2);
 });

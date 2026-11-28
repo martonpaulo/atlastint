@@ -39,10 +39,26 @@ describe("AtlasSidebar", () => {
 		render(
 			<AtlasSidebar preset={worldPreset} onFocusEntity={() => undefined} />,
 		);
-		await user.click(screen.getByRole("button", { name: /^Spain/ }));
+		await user.click(screen.getByRole("checkbox", { name: /^Spain/ }));
 		expect(
 			useAtlasStore.getState().data.presets.world.selected["world-es"],
 		).toBeDefined();
+	});
+
+	it("exposes each row as an independent checkbox (#62)", async () => {
+		const user = userEvent.setup();
+		render(
+			<AtlasSidebar preset={worldPreset} onFocusEntity={() => undefined} />,
+		);
+		const spain = screen.getByRole("checkbox", { name: /^Spain/ });
+		const france = screen.getByRole("checkbox", { name: /^France/ });
+		await user.click(spain);
+		await user.click(france);
+		expect(spain).toHaveAttribute("aria-checked", "true");
+		expect(france).toHaveAttribute("aria-checked", "true");
+		await user.click(spain);
+		expect(spain).toHaveAttribute("aria-checked", "false");
+		expect(france).toHaveAttribute("aria-checked", "true");
 	});
 
 	it("exposes a mixed Spanish parent after partially deselecting a child", async () => {
@@ -60,7 +76,7 @@ describe("AtlasSidebar", () => {
 		});
 		await user.click(group);
 		expect(group).toBeChecked();
-		await user.click(screen.getByRole("button", { name: /^Cádiz/ }));
+		await user.click(screen.getByRole("checkbox", { name: /^Cádiz/ }));
 		expect(group).toBePartiallyChecked();
 	});
 
@@ -97,7 +113,7 @@ describe("AtlasSidebar keyboard navigation", () => {
 
 		await user.click(search);
 		await user.keyboard("{ArrowDown}");
-		const first = screen.getAllByRole("button", { name: /·/ })[0];
+		const first = screen.getAllByRole("checkbox", { name: /·/ })[0];
 		expect(first).toHaveFocus();
 
 		await user.keyboard("{ArrowDown}");
@@ -110,13 +126,13 @@ describe("AtlasSidebar keyboard navigation", () => {
 	it("keeps exactly one region control in the tab order", async () => {
 		const user = userEvent.setup();
 		renderWorld();
-		const rows = screen.getAllByRole("button", { name: /·/ });
+		const rows = screen.getAllByRole("checkbox", { name: /·/ });
 		expect(rows.filter((row) => row.tabIndex === 0)).toHaveLength(1);
 
 		await user.click(screen.getByRole("searchbox"));
 		await user.keyboard("{ArrowDown}{ArrowDown}");
 		const stillOne = screen
-			.getAllByRole("button", { name: /·/ })
+			.getAllByRole("checkbox", { name: /·/ })
 			.filter((row) => row.tabIndex === 0);
 		expect(stillOne).toHaveLength(1);
 		expect(stillOne[0]).toHaveFocus();
@@ -183,7 +199,7 @@ describe("AtlasSidebar keyboard navigation", () => {
 		await user.keyboard("{ArrowDown}{ArrowDown}");
 		await user.type(search, "spain");
 
-		const rows = screen.getAllByRole("button", { name: /·/ });
+		const rows = screen.getAllByRole("checkbox", { name: /·/ });
 		expect(rows.filter((row) => row.tabIndex === 0)).toHaveLength(1);
 		expect(rows[0].tabIndex).toBe(0);
 	});

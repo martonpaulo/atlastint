@@ -129,25 +129,28 @@ function EntityRow({
 	const tabIndex = tabbable ? 0 : -1;
 	return (
 		<li
-			className="group grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-md border-sidebar-border/60 border-b last:border-0 data-[active=true]:bg-sidebar-accent/60"
+			className="group grid grid-cols-[minmax(0,1fr)_auto] items-center border-sidebar-border/60 border-b last:border-0 not-data-[unavailable]:hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent/60"
 			data-active={active}
 			data-unavailable={selectable ? undefined : ""}
 		>
+			{/* Each row is an independent multi-selection, so it is a checkbox, not a toggle (#62). */}
+			{/* biome-ignore lint/a11y/useSemanticElements: the row holds two lines of text, joins the list's roving focus and toggles on Enter, which a native checkbox input does not. */}
 			<button
 				ref={
 					selectable ? (element) => registerRow(entity.id, element) : undefined
 				}
 				type="button"
-				className="focus-ring focus-ring-sidebar flex min-w-0 items-center gap-3 rounded-md px-2.5 py-2.5 text-left hover:bg-sidebar-accent disabled:opacity-60 disabled:hover:bg-transparent data-[selected=true]:font-medium"
+				className="focus-ring focus-ring-sidebar flex min-w-0 items-center gap-3 rounded-md px-2.5 py-2.5 text-left disabled:opacity-60 data-[selected=true]:font-medium"
 				data-selected={selected}
-				aria-pressed={selectable ? selected : undefined}
+				role="checkbox"
+				aria-checked={selectable ? selected : false}
 				disabled={!selectable}
 				tabIndex={tabIndex}
 				onClick={onToggle}
 				onKeyDown={onKeyDown}
 			>
 				<span
-					className="grid size-5 shrink-0 place-items-center rounded-full border border-sidebar-border bg-background text-primary data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground group-data-[unavailable]:border-dashed"
+					className="grid size-4.5 shrink-0 place-items-center rounded-sm border border-sidebar-border bg-background text-primary data-[selected=true]:border-primary data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground group-data-[unavailable]:border-dashed"
 					data-selected={selected}
 					aria-hidden="true"
 				>
