@@ -145,6 +145,8 @@
 	--sidebar-accent-foreground: oklch(0.27 0.03 50);
 	--sidebar-border: oklch(0.835 0.025 72);
 	--sidebar-ring: oklch(0.54 0.12 42);
+	/* About 3.4:1 against the sidebar, so the region-list thumb reads as a control (#65). */
+	--sidebar-scrollbar-thumb: oklch(0.62 0.025 62);
 	--surface-raised: oklch(0.988 0.007 76);
 	--map-canvas: oklch(0.946 0.013 76);
 	--map-surface: oklch(0.982 0.008 78);
@@ -422,6 +424,15 @@
 		@apply inline-block size-2.5 rounded-full border-2;
 		border-color: var(--map-focus);
 	}
+}
+
+/*
+ * The region list's native scrollbar sits flush with the sidebar's right edge, on the sidebar
+ * surface, with a reserved gutter so rows keep one width (#65).
+ */
+.region-list {
+	scrollbar-color: var(--sidebar-scrollbar-thumb) var(--sidebar);
+	scrollbar-gutter: stable;
 }
 
 .settings-disclosure > summary::-webkit-details-marker {

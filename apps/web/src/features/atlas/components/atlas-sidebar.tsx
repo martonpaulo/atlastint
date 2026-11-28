@@ -556,11 +556,11 @@ export function AtlasSidebar({
 				{resultAnnouncement}
 			</p>
 
-			<div className="min-h-0 flex-1 overflow-hidden px-2">
+			<div className="min-h-0 flex-1 overflow-hidden">
 				{entities.length > 0 ? (
 					<ul
 						id="entity-results"
-						className="size-full overflow-y-auto p-1"
+						className="region-list size-full overflow-y-auto py-1 pr-1 pl-3"
 						aria-label="Selectable regions"
 					>
 						{entities.map((entity) => (

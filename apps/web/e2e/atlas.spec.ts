@@ -970,3 +970,47 @@ test("draws a region row as one straight list item with a square checkbox (#62)"
 	});
 	expect(radius).toBeLessThan(side / 2);
 });
+
+test("keeps the region-list scrollbar flush with the sidebar edge and themed (#65)", async ({
+	page,
+}) => {
+	const list = page.locator("#entity-results");
+	const sidebar = page.getByRole("complementary", { name: "Atlas controls" });
+	const geometry = await list.evaluate((element) => {
+		const style = getComputedStyle(element);
+		const aside = element.closest("aside");
+		if (!aside) throw new Error("The region list is outside the sidebar.");
+		const asideStyle = getComputedStyle(aside);
+		return {
+			listRight: element.getBoundingClientRect().right,
+			sidebarInnerRight:
+				aside.getBoundingClientRect().right -
+				Number.parseFloat(asideStyle.borderRightWidth),
+			scrollbarColor: style.scrollbarColor,
+			scrollbarGutter: style.scrollbarGutter,
+			scrollbarWidth: style.scrollbarWidth,
+			scrolls: element.scrollHeight > element.clientHeight,
+		};
+	});
+	await expect(sidebar).toBeVisible();
+	// No inset strip: the scroll container reaches the sidebar's inner right edge.
+	expect(
+		Math.abs(geometry.listRight - geometry.sidebarInnerRight),
+	).toBeLessThan(1);
+	expect(geometry.scrollbarColor).not.toBe("auto");
+	expect(geometry.scrollbarGutter).toBe("stable");
+	// The scrollbar is themed, never hidden.
+	expect(geometry.scrollbarWidth).not.toBe("none");
+	expect(geometry.scrolls).toBe(true);
+
+	// Keyboard navigation still scrolls a focused row into view.
+	await page.getByRole("searchbox").click();
+	for (let step = 0; step < 30; step += 1)
+		await page.keyboard.press("ArrowDown");
+	await expect(
+		page.locator("#entity-results button[data-selected]:focus"),
+	).toBeInViewport();
+	expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+		0,
+	);
+});
