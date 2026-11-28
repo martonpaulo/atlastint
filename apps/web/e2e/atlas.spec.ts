@@ -293,8 +293,29 @@ test("keeps zoom bounded and resets it when the projection changes", async ({
 	// Zoom well past the configured maximum through the control.
 	const zoomIn = page.getByRole("button", { name: "Zoom in" });
 	for (let step = 0; step < 12; step += 1) await zoomIn.click();
-	expect(await scale()).toBeLessThanOrEqual(8);
-	expect(await scale()).toBeGreaterThan(1);
+	// The ceiling is above the old 8x and holds against one more step (#59).
+	const ceiling = await scale();
+	expect(ceiling).toBeGreaterThan(8);
+	await zoomIn.click();
+	expect(await scale()).toBe(ceiling);
+
+	// The wheel shares the same ceiling, and at the ceiling the map still pans.
+	const map = page.getByTestId("atlas-map");
+	const box = await map.boundingBox();
+	if (!box) throw new Error("Missing map bounds");
+	const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+	await page.mouse.move(centre.x, centre.y);
+	for (let step = 0; step < 10; step += 1)
+		await page.mouse.wheel(0, -box.height);
+	await expect.poll(scale).toBe(ceiling);
+	const before = await group.getAttribute("transform");
+	await page.mouse.down();
+	await page.mouse.move(centre.x - box.width / 8, centre.y - box.height / 8, {
+		steps: 10,
+	});
+	await page.mouse.up();
+	expect(await group.getAttribute("transform")).not.toBe(before);
+	expect(await scale()).toBe(ceiling);
 
 	// Zooming out is bounded the same way.
 	const zoomOut = page.getByRole("button", { name: "Zoom out" });

@@ -73,7 +73,7 @@ describe("viewport policy", () => {
 	it("keeps the current 960 by 640 output", () => {
 		expect(viewportPolicy.width).toBe(960);
 		expect(viewportPolicy.height).toBe(640);
-		expect(viewportPolicy.zoom.scaleExtent).toEqual([1, 8]);
+		expect(viewportPolicy.zoom.scaleExtent).toEqual([1, 40]);
 	});
 
 	it("hands the same policy to whoever configures zoom", () => {

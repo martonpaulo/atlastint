@@ -10,6 +10,17 @@ import type {
 import { createProjection } from "@/features/atlas/projection-registry";
 
 /**
+ * The ceiling comes from the geometry, not a round multiplier (#59). Measured at fit in a
+ * 1440 × 900 window, the 5th-percentile selectable World region is 0.6 px (Mercator) to
+ * 0.9 px (Equal Earth) across, so 40× brings 95% of World regions to at least the 24 px
+ * minimum target size in every projection. Brazil and Spain reach that size well below
+ * it. The smallest microstates (Vatican City, Monaco, Nauru) stay under target at any
+ * practical zoom; the list and Locate reach them. Strokes do not scale, so boundaries
+ * stay legible at the ceiling. The zoom buttons step 1.5×, about nine steps from fit.
+ */
+const MAX_ZOOM_SCALE = 40;
+
+/**
  * One immutable description of the map viewport.
  *
  * Projection fitting owned 960 × 640 privately and exposed only a formatted `viewBox` string,
@@ -27,7 +38,7 @@ export const viewportPolicy = {
 	/** How far a projected inset sits from its frame. */
 	insetLabelClearance: 16,
 	zoom: {
-		scaleExtent: [1, 8],
+		scaleExtent: [1, MAX_ZOOM_SCALE],
 		/**
 		 * Overscan, so a region at the very edge — a Canary inset, Ceuta — can still be brought
 		 * to the middle of the frame rather than being pinned against it.
