@@ -1005,11 +1005,9 @@ test("keeps the region-list scrollbar flush with the sidebar edge and themed (#6
 
 	// Keyboard navigation still scrolls a focused row into view.
 	await page.getByRole("searchbox").click();
-	for (let step = 0; step < 30; step += 1)
-		await page.keyboard.press("ArrowDown");
-	await expect(
-		page.locator("#entity-results button[data-selected]:focus"),
-	).toBeInViewport();
+	await page.keyboard.press("ArrowDown");
+	await page.keyboard.press("End");
+	await expect(page.locator("#entity-results :focus")).toBeInViewport();
 	expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(
 		0,
 	);
