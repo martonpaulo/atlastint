@@ -26,9 +26,9 @@ import { type LoadedPreset, projectionIdSchema } from "@/features/atlas/domain";
 import type { GeometryBundle } from "@/features/atlas/geometry";
 import { projectionLabel } from "@/features/atlas/projection-registry";
 import {
-	createProjectionLayout,
 	zoomExtent,
 	zoomTranslateExtent,
+	prepareMap,
 } from "@/features/atlas/projections";
 import {
 	countExtras,
@@ -84,31 +84,19 @@ function MapCanvas({
 	const projection = manifest.projections.includes(progress.projection)
 		? progress.projection
 		: manifest.defaultProjection;
-	const layout = useMemo(
-		() => createProjectionLayout(preset, projection, geometry),
+	// Prepared once per geometry and projection, and kept across unmounts (#55).
+	const {
+		layout,
+		entities: renderedEntities,
+		parents: renderedParents,
+	} = useMemo(
+		() => prepareMap(preset, projection, geometry),
 		[geometry, preset, projection],
-	);
-	const renderedEntities = useMemo(
-		() =>
-			geometry.entities.features.map((feature) => ({
-				feature,
-				path: layout.pathForEntity(feature),
-				centroid: layout.centroidFor(feature),
-			})),
-		[geometry.entities.features, layout],
 	);
 	// Built once per selection set instead of re-derived for every rendered entity.
 	const chronology = useMemo(
 		() => createChronologyContext(selection),
 		[selection],
-	);
-	const renderedParents = useMemo(
-		() =>
-			geometry.parents.features.map((feature) => ({
-				feature,
-				path: layout.pathForParent(feature),
-			})),
-		[geometry.parents.features, layout],
 	);
 	const entityById = useMemo(
 		() => new Map(manifest.entities.map((entity) => [entity.id, entity])),

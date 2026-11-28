@@ -163,3 +163,64 @@ export function createProjectionLayout(
 		},
 	};
 }
+
+export interface PreparedMap {
+	layout: ProjectionLayout;
+	entities: Array<{
+		feature: EntityFeature;
+		path: string;
+		centroid: [number, number];
+	}>;
+	parents: Array<{ feature: ParentFeature; path: string }>;
+}
+
+/*
+ * Projecting every region to SVG path data is most of the cost of showing a map again (#55):
+ * on a revisit the decoded geometry comes from the geometry cache, but the paths were rebuilt
+ * because component memos do not survive an unmount. Prepared maps hang off the decoded bundle
+ * itself, so they live exactly as long as the geometry cache keeps that bundle, and each bundle
+ * keeps its two most recent projections.
+ */
+const preparedCapacityPerGeometry = 2;
+const preparedByGeometry = new WeakMap<
+	GeometryBundle,
+	Map<string, PreparedMap>
+>();
+
+export function prepareMap(
+	preset: LoadedPreset,
+	projectionId: ProjectionId,
+	bundle: GeometryBundle,
+): PreparedMap {
+	let prepared = preparedByGeometry.get(bundle);
+	if (!prepared) {
+		prepared = new Map();
+		preparedByGeometry.set(bundle, prepared);
+	}
+	const key = `${preset.manifest.id}:${projectionId}`;
+	const cached = prepared.get(key);
+	if (cached) {
+		prepared.delete(key);
+		prepared.set(key, cached);
+		return cached;
+	}
+	const layout = createProjectionLayout(preset, projectionId, bundle);
+	const map: PreparedMap = {
+		layout,
+		entities: bundle.entities.features.map((feature) => ({
+			feature,
+			path: layout.pathForEntity(feature),
+			centroid: layout.centroidFor(feature),
+		})),
+		parents: bundle.parents.features.map((feature) => ({
+			feature,
+			path: layout.pathForParent(feature),
+		})),
+	};
+	prepared.set(key, map);
+	if (prepared.size > preparedCapacityPerGeometry) {
+		const oldest = prepared.keys().next().value;
+		if (oldest !== undefined) prepared.delete(oldest);
+	}
+	return map;
+}

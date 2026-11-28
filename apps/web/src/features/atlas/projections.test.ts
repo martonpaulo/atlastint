@@ -5,6 +5,7 @@ import { spainPreset } from "@/features/atlas/presets/spain";
 import { worldPreset } from "@/features/atlas/presets/world";
 import {
 	createProjectionLayout,
+	prepareMap,
 	viewBoxAttribute,
 	viewportPolicy,
 	zoomExtent,
@@ -136,5 +137,35 @@ describe("inset reachability", () => {
 		expect(world.viewBox).toBe(viewBoxAttribute());
 		expect(worldPreset.insets).toHaveLength(0);
 		expect(spainPreset.insets.length).toBeGreaterThan(0);
+	});
+});
+
+describe("prepared maps (#55)", () => {
+	it("reuses the prepared paths when the same map is shown again", () => {
+		const bundle = spainBundle();
+		const first = prepareMap(spainPreset, "mercator", bundle);
+		expect(first.entities).toHaveLength(bundle.entities.features.length);
+		expect(first.entities.every(({ path }) => path.length > 0)).toBe(true);
+		expect(prepareMap(spainPreset, "mercator", bundle)).toBe(first);
+	});
+
+	it("prepares again for another projection or another decoded geometry", () => {
+		const bundle = spainBundle();
+		const mercator = prepareMap(spainPreset, "mercator", bundle);
+		const robinson = prepareMap(spainPreset, "robinson", bundle);
+		expect(robinson).not.toBe(mercator);
+		expect(robinson.entities[0]?.path).not.toBe(mercator.entities[0]?.path);
+		expect(prepareMap(spainPreset, "mercator", spainBundle())).not.toBe(
+			mercator,
+		);
+	});
+
+	it("keeps only the two most recent projections of one geometry", () => {
+		const bundle = spainBundle();
+		const mercator = prepareMap(spainPreset, "mercator", bundle);
+		const robinson = prepareMap(spainPreset, "robinson", bundle);
+		prepareMap(spainPreset, "equal-earth", bundle);
+		expect(prepareMap(spainPreset, "robinson", bundle)).toBe(robinson);
+		expect(prepareMap(spainPreset, "mercator", bundle)).not.toBe(mercator);
 	});
 });
