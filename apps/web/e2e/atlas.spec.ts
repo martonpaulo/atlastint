@@ -811,3 +811,47 @@ test("keeps contextual hover labels inside the map frame", async ({ page }) => {
 	expect(bounds.right).toBeLessThanOrEqual(bounds.frameRight);
 	expect(bounds.bottom).toBeLessThanOrEqual(bounds.frameBottom);
 });
+
+test("shows a cursor that matches each control's available action (#54)", async ({
+	page,
+}) => {
+	await openStyleAndData(page);
+	const cursorOf = (selector: string) =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate((element) => getComputedStyle(element).cursor);
+
+	const pointer: Array<[string, string]> = [
+		["preset select", '[aria-label="Map preset"]'],
+		["projection select", 'label:has-text("Projection") select'],
+		["field select", '[aria-label="Selected region color mode"]'],
+		["shared button", 'button[data-slot="button"]'],
+		["filter toggle", 'button[aria-pressed][class*="capitalize"]'],
+		["region row", "#entity-results button[data-selected]:not(:disabled)"],
+		["summary", "details.settings-disclosure > summary"],
+		["zoom control", 'button[aria-label="Zoom in"]'],
+		["selectable region", "[data-entity-id]:not([data-unavailable])"],
+	];
+	for (const [name, selector] of pointer)
+		expect({ name, cursor: await cursorOf(selector) }).toEqual({
+			name,
+			cursor: "pointer",
+		});
+
+	expect(await cursorOf('[role="searchbox"]')).toBe("text");
+	expect(await cursorOf('[data-testid="atlas-map"]')).toBe("grab");
+	// Unavailable geography pans like the map background and promises no selection.
+	expect(await cursorOf("[data-entity-id][data-unavailable]")).toBe("grab");
+
+	// A disabled control says so on its own hit target, not through a bypassed parent.
+	await page.getByRole("searchbox").fill("Greenland");
+	const row = page.getByRole("button", { name: /^Greenland/ });
+	await expect(row).toBeDisabled();
+	expect(
+		await row.evaluate((element) => getComputedStyle(element).cursor),
+	).toBe("not-allowed");
+	expect(
+		await row.evaluate((element) => getComputedStyle(element).pointerEvents),
+	).not.toBe("none");
+});

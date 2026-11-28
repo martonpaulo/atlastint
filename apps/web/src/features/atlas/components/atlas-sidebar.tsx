@@ -138,7 +138,7 @@ function EntityRow({
 					selectable ? (element) => registerRow(entity.id, element) : undefined
 				}
 				type="button"
-				className="focus-ring focus-ring-sidebar flex min-w-0 items-center gap-3 rounded-md px-2.5 py-2.5 text-left hover:bg-sidebar-accent disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[selected=true]:font-medium"
+				className="focus-ring focus-ring-sidebar flex min-w-0 items-center gap-3 rounded-md px-2.5 py-2.5 text-left hover:bg-sidebar-accent disabled:opacity-60 disabled:hover:bg-transparent data-[selected=true]:font-medium"
 				data-selected={selected}
 				aria-pressed={selectable ? selected : undefined}
 				disabled={!selectable}
@@ -180,7 +180,7 @@ function EntityRow({
 							<input
 								type="color"
 								aria-label={`Custom color for ${entity.name}`}
-								className="size-7 cursor-pointer rounded-md border-0 bg-transparent p-0"
+								className="size-7 rounded-md border-0 bg-transparent p-0"
 								value={resolvedColor.value}
 								tabIndex={tabIndex}
 								onChange={(event) => onColor(event.target.value)}
@@ -530,7 +530,7 @@ export function AtlasSidebar({
 
 					{manifest.parents.length > 0 && !query && filter === "all" ? (
 						<details className="mt-3 rounded-md border border-sidebar-border bg-background/35">
-							<summary className="focus-ring focus-ring-sidebar cursor-pointer px-3 py-2.5 font-medium text-xs">
+							<summary className="focus-ring focus-ring-sidebar px-3 py-2.5 font-medium text-xs">
 								Select groups
 							</summary>
 							<div className="max-h-48 overflow-y-auto border-sidebar-border border-t p-1">
@@ -616,7 +616,7 @@ export function AtlasSidebar({
 			</div>
 
 			<details className="settings-disclosure border-sidebar-border border-t bg-background/25">
-				<summary className="focus-ring focus-ring-sidebar flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-medium text-xs">
+				<summary className="focus-ring focus-ring-sidebar flex list-none items-center gap-2 px-4 py-3 font-medium text-xs">
 					<SlidersHorizontal
 						className="size-4 text-muted-foreground"
 						aria-hidden="true"

@@ -333,6 +333,29 @@
 	body {
 		@apply m-0 bg-background font-sans text-foreground antialiased;
 	}
+	/*
+	 * One cursor policy (#54). An enabled click target points; a disabled one says it is not
+	 * available; editable text keeps the browser's text cursor. Tailwind's preflight resets
+	 * buttons to the default cursor, so this states the product's rule once instead of per
+	 * control. The map's grab cursor lives on the map itself.
+	 */
+	button:not(:disabled),
+	select:not(:disabled),
+	summary,
+	[role="button"]:not([aria-disabled="true"]),
+	[role^="menuitem"]:not([data-disabled]),
+	input:is(
+		[type="checkbox"],
+		[type="radio"],
+		[type="color"],
+		[type="file"]
+	):not(:disabled) {
+		cursor: pointer;
+	}
+	:is(button, select, input, textarea):disabled,
+	[aria-disabled="true"] {
+		cursor: not-allowed;
+	}
 	:root {
 		/*
 		 * One focus geometry for the whole product.
@@ -457,9 +480,10 @@
 	stroke: var(--map-focus);
 	stroke-width: 2.4;
 }
-/* Visible, but not selectable: no pointer affordance and no hover promise. */
+/* Visible, but not selectable: no pointer affordance and no hover promise. A drag from it
+   still pans the map, so it shows the map's own grab cursor (#54). */
 .map-entity[data-unavailable] {
-	cursor: default;
+	cursor: inherit;
 }
 .map-entity[data-unavailable]:hover {
 	stroke: var(--map-boundary);
