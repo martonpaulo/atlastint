@@ -32,9 +32,15 @@ function ExternalIcon() {
 const linkClass =
 	"items-center font-medium text-foreground/80 underline-offset-2 hover:text-primary hover:underline";
 const inlineLinkClass = `${linkClass} inline-flex`;
+/**
+ * The atlas corner's credit forms, measured with Spain's attribution, the longest: the compact form
+ * with «Report a bug» needs 411px, the widest form 758px (#112).
+ */
+const reportTierOnly = "@min-[420px]:inline hidden";
+const reportTierLinkClass = `${linkClass} @min-[420px]:inline-flex hidden`;
 /** Shown only in the widest form of the atlas corner's credit. */
-const widestOnly = "@min-[680px]:inline hidden";
-const widestLinkClass = `${linkClass} @min-[680px]:inline-flex hidden`;
+const widestOnly = "@min-[760px]:inline hidden";
+const widestLinkClass = `${linkClass} @min-[760px]:inline-flex hidden`;
 
 /**
  * The prefilled bug form of the shared standard (martonpaulo/workbench#2406, #112): GitHub fills a
@@ -98,18 +104,18 @@ export function InlineCredit({ attribution }: { attribution: string }) {
 					Developed by Marton Paulo · MIT licensed · © 2026 AtlasTint
 					contributors. ·
 				</span>
-				<span className="@min-[310px]:inline @min-[680px]:hidden hidden">
+				<span className="@min-[310px]:inline @min-[760px]:hidden hidden">
 					Marton Paulo ·
 				</span>
-				<span className="@min-[340px]:inline @min-[680px]:hidden hidden">
+				<span className="@min-[340px]:inline @min-[760px]:hidden hidden">
 					MIT ·
 				</span>
 				<a className={inlineLinkClass} href={SOURCE_URL} rel="noopener">
 					Source
 					<ExternalIcon />
 				</a>
-				<span className={widestOnly}>·</span>
-				<ReportBugLink className={widestLinkClass} />
+				<span className={reportTierOnly}>·</span>
+				<ReportBugLink className={reportTierLinkClass} />
 				<span className={widestOnly}>·</span>
 				<a className={widestLinkClass} href={AUTHOR_URL} rel="noopener">
 					martonpaulo.com

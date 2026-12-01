@@ -1057,3 +1057,33 @@ test("greets a first visit once, and again after Reset everything (#64)", async 
 	await page.reload();
 	await expect(enter).toBeVisible();
 });
+
+/** Window widths that each cross one form of the corner credit with Spain's attribution (#112). */
+const CREDIT_FORM_WIDTHS = [1024, 1100, 1240, 1380, 1440, 1536, 1920];
+const CREDIT_WINDOW_HEIGHT = 800;
+/** Sub-pixel rounding of layout boxes, not an overflow. */
+const SUBPIXEL = 0.5;
+
+test("keeps the corner credit inside its space at every credit form", async ({
+	page,
+}) => {
+	// Spain's attribution is the longest; each width crosses one form of the credit (#112).
+	await selectPreset(page, "Spain");
+	const credit = page.locator("p.whitespace-nowrap");
+	for (const width of CREDIT_FORM_WIDTHS) {
+		await page.setViewportSize({ width, height: CREDIT_WINDOW_HEIGHT });
+		const overflow = await credit.evaluate((line) => {
+			const space = (line.parentElement as HTMLElement).getBoundingClientRect();
+			const shown = [...line.children].filter(
+				(part) => part.getBoundingClientRect().width > 0,
+			);
+			const left = Math.min(
+				...shown.map((part) => part.getBoundingClientRect().left),
+			);
+			return space.left - left;
+		});
+		// The line is right-aligned, so a credit too long spills out on the left.
+		expect(overflow, `${width}px`).toBeLessThanOrEqual(SUBPIXEL);
+	}
+	await expect(page.getByRole("link", { name: /Report a bug/ })).toBeVisible();
+});
