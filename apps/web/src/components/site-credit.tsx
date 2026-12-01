@@ -31,18 +31,49 @@ function ExternalIcon() {
 
 const linkClass =
 	"items-center font-medium text-foreground/80 underline-offset-2 hover:text-primary hover:underline";
+const inlineLinkClass = `${linkClass} inline-flex`;
+/** Shown only in the widest form of the atlas corner's credit. */
+const widestOnly = "@min-[680px]:inline hidden";
+const widestLinkClass = `${linkClass} @min-[680px]:inline-flex hidden`;
+
+/**
+ * The prefilled bug form of the shared standard (martonpaulo/workbench#2406, #112): GitHub fills a
+ * form field from the query parameter named as its `id`
+ * (https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query).
+ * Only what the site knows goes in, never personal data; the reporter reviews the form. No
+ * `version`: the site deploys continuously and shows none. `system` is the browser's own
+ * description, such as `navigator.userAgent`.
+ */
+export function reportBugUrl(system: string): string {
+	const query = new URLSearchParams({
+		template: "bug_report.yml",
+		title: "AtlasTint: ",
+		system,
+	});
+	return `${SOURCE_URL}/issues/new?${query.toString()}`;
+}
+
+function ReportBugLink({ className }: { className: string }) {
+	return (
+		<a
+			className={className}
+			href={reportBugUrl(navigator.userAgent)}
+			rel="noopener"
+		>
+			Report a bug
+			<ExternalIcon />
+		</a>
+	);
+}
 
 function CreditLinks() {
 	return (
 		<>
-			<a
-				className={`${linkClass} inline-flex`}
-				href={SOURCE_URL}
-				rel="noopener"
-			>
+			<a className={inlineLinkClass} href={SOURCE_URL} rel="noopener">
 				Source
 				<ExternalIcon />
 			</a>
+			<ReportBugLink className={inlineLinkClass} />
 			<a className={linkClass} href={AUTHOR_URL} rel="noopener">
 				martonpaulo.com
 				<ExternalIcon />
@@ -63,7 +94,7 @@ export function InlineCredit({ attribution }: { attribution: string }) {
 		<div className="@container min-w-0 flex-1">
 			<p className="flex items-center justify-end gap-1.5 whitespace-nowrap text-right text-[0.625rem]">
 				<span>{attribution} ·</span>
-				<span className="@min-[680px]:inline hidden">
+				<span className={widestOnly}>
 					Developed by Marton Paulo · MIT licensed · © 2026 AtlasTint
 					contributors. ·
 				</span>
@@ -73,20 +104,14 @@ export function InlineCredit({ attribution }: { attribution: string }) {
 				<span className="@min-[340px]:inline @min-[680px]:hidden hidden">
 					MIT ·
 				</span>
-				<a
-					className={`${linkClass} inline-flex`}
-					href={SOURCE_URL}
-					rel="noopener"
-				>
+				<a className={inlineLinkClass} href={SOURCE_URL} rel="noopener">
 					Source
 					<ExternalIcon />
 				</a>
-				<span className="@min-[680px]:inline hidden">·</span>
-				<a
-					className={`${linkClass} @min-[680px]:inline-flex hidden`}
-					href={AUTHOR_URL}
-					rel="noopener"
-				>
+				<span className={widestOnly}>·</span>
+				<ReportBugLink className={widestLinkClass} />
+				<span className={widestOnly}>·</span>
+				<a className={widestLinkClass} href={AUTHOR_URL} rel="noopener">
 					martonpaulo.com
 					<ExternalIcon />
 				</a>

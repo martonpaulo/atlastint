@@ -7,16 +7,23 @@ body:
     attributes:
       value: Thanks for helping improve AtlasTint. Please avoid including sensitive local progress exports.
 
+  # what-happened, expected, steps, version and system are the shared field ids of every public
+  # repository's bug form, which the site's «Report a bug» link fills by id (martonpaulo/workbench#2406, #112).
   - type: textarea
-    id: description
+    id: what-happened
     attributes:
       label: What happened?
-      description: Describe the observed behavior and what you expected instead.
+      description: Describe the observed behavior.
     validations:
       required: true
 
   - type: textarea
-    id: reproduction
+    id: expected
+    attributes:
+      label: What did you expect instead?
+
+  - type: textarea
+    id: steps
     attributes:
       label: Reproduction steps
       placeholder: |
@@ -34,12 +41,19 @@ body:
       placeholder: world, brazil, spain, or another registered preset
 
   - type: input
-    id: environment
+    id: system
     attributes:
       label: Browser and operating system
+      description: Filled in when you open this form from the site's «Report a bug» link.
       placeholder: Firefox 141 on macOS 26
     validations:
       required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Leave it empty. AtlasTint deploys continuously and has no version number.
 
   - type: textarea
     id: context
