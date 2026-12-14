@@ -30,14 +30,14 @@
 	},
 	"devDependencies": {
 		"@atlastint/config": "workspace:*",
-		"@playwright/test": "^1.65.2",
-		"@tanstack/react-router-devtools": "^1.167.4",
-		"@tanstack/router-plugin": "^1.170.0",
+		"@playwright/test": "^1.66.0",
+		"@tanstack/react-router-devtools": "^1.167.5",
+		"@tanstack/router-plugin": "^1.170.1",
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/react": "^16.3.3",
-		"@testing-library/user-event": "^14.6.14",
+		"@testing-library/user-event": "^14.6.15",
 		"@types/d3-geo": "^3.1.1",
-		"@types/d3-selection": "^3.0.13",
+		"@types/d3-selection": "^3.0.14",
 		"@types/d3-zoom": "^3.0.9",
 		"@types/geojson": "^7946.0.16",
 		"@types/node": "catalog:",
@@ -50,7 +50,7 @@
 		"postcss": "^8.5.34",
 		"tailwindcss": "catalog:",
 		"typescript": "catalog:",
-		"vite": "^8.4.1",
+		"vite": "^8.4.2",
 		"vitest": "^4.1.12"
 	}
 }
