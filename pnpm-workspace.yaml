@@ -5,11 +5,11 @@ catalog:
   zod: ^4.6.6
   typescript: ^6
   "@types/node": ^22.20.8
-  lucide-react: ^1.90.0
+  lucide-react: ^1.94.0
   react: ^19.3.1
   react-dom: ^19.3.1
   sonner: ^2.0.8
-  "@types/react": ^19.3.3
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   tailwindcss: ^4.3.5
 
