@@ -21,10 +21,7 @@ export interface StorageLike {
  * understood, so it fails closed until the user explicitly asks for the replacement.
  */
 export type PersistenceMode =
-	| "durable"
-	| "session-only"
-	| "save-failed"
-	| "future-blocked";
+	"durable" | "session-only" | "save-failed" | "future-blocked";
 
 export const writablePersistenceModes = new Set<PersistenceMode>([
 	"durable",

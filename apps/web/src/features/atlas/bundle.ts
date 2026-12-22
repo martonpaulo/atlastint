@@ -15,8 +15,7 @@ export type BundleMismatch =
 	| { code: "missing-parent-boundary"; ids: string[] };
 
 export type BundleValidation =
-	| { ok: true }
-	| { ok: false; mismatches: BundleMismatch[]; message: string };
+	{ ok: true } | { ok: false; mismatches: BundleMismatch[]; message: string };
 
 const summaries: Record<BundleMismatch["code"], (count: number) => string> = {
 	"missing-geometry": (count) =>

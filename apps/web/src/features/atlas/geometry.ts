@@ -21,8 +21,7 @@ export interface ParentGeometryProperties {
 }
 
 type AtlasGeometryProperties =
-	| EntityGeometryProperties
-	| ParentGeometryProperties;
+	EntityGeometryProperties | ParentGeometryProperties;
 
 type AtlasTopologyObjects = Record<
 	string,

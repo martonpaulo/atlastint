@@ -113,8 +113,7 @@ export interface ImportPreview {
 }
 
 export type ImportResult =
-	| { ok: true; preview: ImportPreview }
-	| { ok: false; message: string };
+	{ ok: true; preview: ImportPreview } | { ok: false; message: string };
 
 export function createAtlasExport(
 	state: PersistedState,

@@ -114,8 +114,7 @@ export function chronologyFill(entityId: string, context: ChronologyContext) {
  * consumed by both, and inheritance stated rather than faked.
  */
 export type ResolvedColor =
-	| { source: "custom"; value: string }
-	| { source: "inherited"; value: string };
+	{ source: "custom"; value: string } | { source: "inherited"; value: string };
 
 export function resolveEntityColor(
 	entity: EntityManifest,
