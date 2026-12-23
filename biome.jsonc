@@ -20,6 +20,7 @@
 			"!**/routeTree.gen.ts",
 			"!apps/web/public/maps/*.topo.json",
 			"!apps/web/public/maps/metadata.json",
+			"!docs/readme/header/*.json",
 			"!apps/web/src/features/atlas/presets/data/*.manifest.json",
 			"!**/src-tauri",
 			"!**/.nuxt",

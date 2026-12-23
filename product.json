@@ -1,0 +1,38 @@
+{
+	"id": "atlastint",
+	"model": "browser",
+	"colors": {
+		"action": {
+			"fill": "#9f4c2c",
+			"text": "#fdfaf4"
+		},
+		"brand": "#9f4c2c"
+	},
+	"sentence": "A desktop-first, local-first interactive SVG atlas for marking geographic regions, tracking progress, and building deterministic personal maps.",
+	"cover": {
+		"path": "apps/web/public/social-card.jpg",
+		"alt": "AtlasTint: an interactive atlas for marking the places you have been and tracking your progress",
+		"offer": "atlastint.martonpaulo.com"
+	},
+	"ways": [
+		{
+			"words": "Open in your Browser",
+			"url": "https://atlastint.martonpaulo.com/"
+		}
+	],
+	"facts": [
+		{
+			"label": "format",
+			"value": "SVG",
+			"url": "https://developer.mozilla.org/en-US/docs/Web/SVG"
+		}
+	],
+	"states": [
+		{
+			"label": "validate"
+		},
+		{
+			"label": "deploy"
+		}
+	]
+}

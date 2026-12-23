@@ -1,3 +1,5 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
 <div align="center">
 
 <img src="apps/web/public/social-card.jpg" width="100%" alt="AtlasTint: an interactive atlas for marking the places you have been and tracking your progress">
@@ -6,11 +8,16 @@
 
 A desktop-first, local-first interactive SVG atlas for marking geographic regions, tracking progress, and building deterministic personal maps.
 
-[![Validate](https://github.com/martonpaulo/atlastint/actions/workflows/validate.yml/badge.svg)](https://github.com/martonpaulo/atlastint/actions/workflows/validate.yml) [![Deploy](https://github.com/martonpaulo/atlastint/actions/workflows/deploy.yml/badge.svg)](https://github.com/martonpaulo/atlastint/actions/workflows/deploy.yml)
+<a href="https://atlastint.martonpaulo.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/open-in-your-browser-dark.svg"><img src="docs/readme/header/open-in-your-browser-light.svg" height="66" align="middle" alt="Open in your Browser"></picture></a>
 
-[![React 19.2](https://img.shields.io/badge/React-19.2-149eca)](https://react.dev/) [![Vite 8.2](https://img.shields.io/badge/Vite-8.2-646cff)](https://vite.dev/) [![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178c6)](https://www.typescriptlang.org/)
+<a href="https://developer.mozilla.org/en-US/docs/Web/SVG"><img src="https://img.shields.io/badge/format-SVG-9f4c2c?style=flat&amp;labelColor=30363d" height="20" alt="format SVG"></a>
+
+<a href="https://github.com/martonpaulo/atlastint/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/atlastint/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
+<a href="https://github.com/martonpaulo/atlastint/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/atlastint/deploy.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=deploy" height="20" alt="deploy"></a>
 
 </div>
+
+<!-- header:end -->
 
 AtlasTint marks geographic regions on an interactive SVG map, keeps the progress **entirely on your
 own device**, and renders it deterministically: every selectable entity has an **application-owned
