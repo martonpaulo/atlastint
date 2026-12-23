@@ -7,7 +7,7 @@
 - Slug: `atlastint`
 - Identifier name: `atlastint`
 - Icon: `apps/web/public/favicon.svg`
-- Benefit-first description: A local-first interactive SVG atlas for selecting, coloring, and tracking geographic regions.
+- Benefit-first description: A desktop-first, local-first interactive SVG atlas for marking geographic regions, tracking progress, and building deterministic personal maps.
 - Repository: `martonpaulo/atlastint` (public)
 - Public identifiers: GitHub repository `martonpaulo/atlastint` and Pages site `https://atlastint.martonpaulo.com/`; workspace packages are private.
 - Landing page: GitHub Pages at `https://atlastint.martonpaulo.com/`, built from `main`.
