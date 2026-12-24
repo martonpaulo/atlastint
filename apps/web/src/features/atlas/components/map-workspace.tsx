@@ -26,9 +26,9 @@ import { type LoadedPreset, projectionIdSchema } from "@/features/atlas/domain";
 import type { GeometryBundle } from "@/features/atlas/geometry";
 import { projectionLabel } from "@/features/atlas/projection-registry";
 import {
+	prepareMap,
 	zoomExtent,
 	zoomTranslateExtent,
-	prepareMap,
 } from "@/features/atlas/projections";
 import {
 	countExtras,
@@ -183,7 +183,7 @@ function MapCanvas({
 	return (
 		<div
 			ref={mapFrameRef}
-			className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-map-border bg-map-surface shadow-map"
+			className="border-map-border bg-map-surface shadow-map relative min-h-0 flex-1 overflow-hidden rounded-xl border"
 		>
 			{/* The name is a label and the description sits outside the SVG: a root SVG `<title>`
 			    is also the browser's native tooltip, which every region inherits and which then
@@ -350,7 +350,7 @@ function MapCanvas({
 				</g>
 			</svg>
 
-			<fieldset className="absolute top-3 right-3 grid gap-1 rounded-md border border-border bg-popover/95 p-1 shadow-floating-group">
+			<fieldset className="border-border bg-popover/95 shadow-floating-group absolute top-3 right-3 grid gap-1 rounded-md border p-1">
 				<legend className="sr-only">Map zoom controls</legend>
 				<Button
 					variant="ghost"
@@ -382,7 +382,7 @@ function MapCanvas({
 				<Button
 					variant="outline"
 					size="sm"
-					className="absolute top-3 left-3 bg-popover/95 shadow-floating"
+					className="bg-popover/95 shadow-floating absolute top-3 left-3"
 					onClick={() => onFocusEntity(undefined)}
 				>
 					<LocateFixed data-icon="inline-start" /> Clear focus
@@ -391,14 +391,14 @@ function MapCanvas({
 
 			<div
 				ref={tooltipRef}
-				className="motion-feedback pointer-events-none absolute top-0 left-0 z-20 min-w-40 rounded-md border border-tooltip-border bg-tooltip-surface px-3 py-2 text-tooltip-foreground text-xs opacity-0 shadow-tooltip transition-opacity data-[visible=true]:opacity-100"
+				className="motion-feedback border-tooltip-border bg-tooltip-surface text-tooltip-foreground shadow-tooltip pointer-events-none absolute top-0 left-0 z-20 min-w-40 rounded-md border px-3 py-2 text-xs opacity-0 transition-opacity data-[visible=true]:opacity-100"
 				data-visible={hoveredEntity !== undefined}
 				aria-hidden="true"
 			>
 				{hoveredEntity ? (
 					<>
 						<strong className="block font-medium">{hoveredEntity.name}</strong>
-						<span className="mt-0.5 block text-metadata opacity-70">
+						<span className="text-metadata mt-0.5 block opacity-70">
 							{hoveredEntity.groupName} ·{" "}
 							{isSelectable(policy, hoveredEntity.id)
 								? `click to ${selection[hoveredEntity.id] ? "deselect" : "select"}`
@@ -426,23 +426,23 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 		: manifest.defaultProjection;
 	return (
 		<main
-			className="flex min-h-0 flex-col bg-map-canvas p-4"
+			className="bg-map-canvas flex min-h-0 flex-col p-4"
 			aria-label={`${manifest.shortName} map workspace`}
 		>
 			<header className="flex min-h-16 items-center justify-between gap-6 px-1 pb-3">
 				<div>
-					<h1 className="font-semibold font-serif text-2xl tracking-tight">
+					<h1 className="font-serif text-2xl font-semibold tracking-tight">
 						{manifest.name}
 					</h1>
-					<p className="mt-0.5 text-muted-foreground text-xs leading-5">
+					<p className="text-muted-foreground mt-0.5 text-xs leading-5">
 						{manifest.description}
 					</p>
 				</div>
 				{manifest.projections.length > 1 ? (
-					<label className="grid gap-1 text-field-label text-muted-foreground">
+					<label className="text-field-label text-muted-foreground grid gap-1">
 						Projection
 						<select
-							className="atlas-select focus-ring min-w-40 normal-case tracking-normal"
+							className="atlas-select focus-ring min-w-40 tracking-normal normal-case"
 							data-variant="field"
 							value={projection}
 							onChange={(event) => {
@@ -462,7 +462,7 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 
 			<MapCanvas {...props} />
 
-			<footer className="flex min-h-8 items-center justify-between gap-6 px-1 pt-2 text-metadata text-muted-foreground">
+			<footer className="text-metadata text-muted-foreground flex min-h-8 items-center justify-between gap-6 px-1 pt-2">
 				<div className="flex flex-wrap items-center gap-4">
 					<span className="sr-only">Map legend:</span>
 					<span className="inline-flex items-center gap-1.5">
@@ -477,7 +477,7 @@ export function MapWorkspace(props: MapWorkspaceProps) {
 						</span>
 					) : (
 						<span className="inline-flex items-center gap-1.5">
-							<Check className="size-3.5 text-primary" aria-hidden="true" />
+							<Check className="text-primary size-3.5" aria-hidden="true" />
 							Selected
 						</span>
 					)}
