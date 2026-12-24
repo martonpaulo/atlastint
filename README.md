@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="apps/web/public/social-card.jpg" width="100%" alt="AtlasTint: an interactive atlas for marking the places you have been and tracking your progress">
+<img src="apps/web/public/social-card.jpg" width="100%" alt="AtlasTint, with the words Color the places you have been, beside its world map with countries marked in the colors of their continents">
 
 # AtlasTint
 

@@ -1,6 +1,6 @@
 // Draws the social card's world map from the app's own shipped geometry
 // (apps/web/public/maps/world.topo.json), with the projection the app uses by
-// default (Equal Earth) and five marked states.
+// default (Equal Earth) and a set of marked countries.
 //   node design/social-card/make-world.mjs   (needs ImageMagick)
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,22 +19,55 @@ const topo = JSON.parse(
 		"utf8",
 	),
 );
-// Simplified for a 760px drawing only: the app keeps its full geometry. Keeping the
-// top 8% of vertices by weight is well below a pixel at this scale.
-const light = simplify(presimplify(topo), quantile(presimplify(topo), 0.92));
+// Simplified for a 1300px drawing only: the app keeps its full geometry. Keeping the
+// top 15% of vertices by weight is well below a pixel at this scale.
+const light = simplify(presimplify(topo), quantile(presimplify(topo), 0.85));
 const world = feature(light, light.objects.entities);
 const width = 760;
 const height = 400;
 const projection = geoEqualEarth().fitSize([width, height], world);
 // One decimal is sub-pixel at this size and keeps the file small.
 const path = geoPath(projection).digits(1);
-const marked = {
-	"world-br": "#6aa56a",
-	"world-ca": "#4fb0a5",
-	"world-pt": "#3f7fc2",
-	"world-jp": "#a39a45",
-	"world-au": "#8b80d6",
-};
+const atlas = join(process.cwd(), "apps/web/src/features/atlas");
+const { getSelectedFill } = await import(join(atlas, "colors.ts"));
+const { entities } = JSON.parse(
+	readFileSync(join(atlas, "presets/data/world.manifest.json"), "utf8"),
+);
+// The continent hues live in the preset, whose "@/" imports Node cannot resolve, so they
+// are read from its text.
+const groupHues = Object.fromEntries(
+	[
+		...readFileSync(join(atlas, "presets/world.ts"), "utf8")
+			.match(/const groupHues = \{([^}]+)\}/)[1]
+			.matchAll(/"?([A-Z][A-Za-z ]*)"?: (\d+)/g),
+	].map(([, group, hue]) => [group, Number(hue)]),
+);
+// Each marked country takes the fill that the app gives it in the hierarchical palette, as
+// hex because ImageMagick reads no oklch() inside an SVG.
+const marked = Object.fromEntries(
+	"BR AR PE CA MX IS PT ES FR IT NO EG TR SA IN JP AU"
+		.split(" ")
+		.map((code) => {
+			const entity = entities.find(({ geometryId }) => geometryId === code);
+			const fill = getSelectedFill(
+				entity,
+				"hierarchical",
+				undefined,
+				undefined,
+				groupHues,
+			);
+			const pixel = ["-size", "1x1", `xc:${fill}`, "-colorspace", "sRGB"];
+			const hex = execFileSync("magick", [
+				...pixel,
+				"-depth",
+				"8",
+				"-format",
+				"%[hex:p{0,0}]",
+				"info:",
+			]);
+			return [entity.id, `#${hex}`];
+		}),
+);
 const shapes = world.features
 	.map(
 		(f) =>

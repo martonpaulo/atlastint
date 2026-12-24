@@ -7,6 +7,7 @@
 - Slug: `atlastint`
 - Identifier name: `atlastint`
 - Icon: `apps/web/public/favicon.svg`
+- Asset folders: `apps/web/public/social-card.jpg`: the picture a shared link shows, drawn by `pnpm social-card`.
 - Benefit-first description: A desktop-first, local-first interactive SVG atlas for marking geographic regions, tracking progress, and building deterministic personal maps.
 - Repository: `martonpaulo/atlastint` (public)
 - Public identifiers: GitHub repository `martonpaulo/atlastint` and Pages site `https://atlastint.martonpaulo.com/`; workspace packages are private.

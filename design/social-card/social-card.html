@@ -1,51 +1,33 @@
 <!doctype html>
 <!-- AtlasTint social card. Source of truth for apps/web/public/social-card.jpg, served at
      https://atlastint.martonpaulo.com/social-card.jpg (1200x630). Never edit the JPEG.
-     Render on a Mac (the drawn interface uses the system font): pnpm social-card
-     System, grid and contrast rules: the social card standard (skill-deck#261).
-     Fonts: Gabarito and Figtree (OFL, fonts/*-OFL.txt), the typefaces of martonpaulo.com. -->
+     Render: node design/social-card/make-world.mjs, then pnpm social-card
+     The promise is the largest text and the name is small, as the public pages standard asks (workbench#3051).
+     Fonts: Source Serif 4 and Figtree (OFL, fonts/*-OFL.txt), the typefaces of the app. -->
 <meta charset="utf-8">
 <title>AtlasTint social card</title>
 <style>
-@font-face { font-family: "Gabarito"; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 400; src: url(fonts/figtree-latin-400-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 500; src: url(fonts/figtree-latin-500-normal.woff2); }
+@font-face { font-family: "Source Serif 4"; font-weight: 200 900; src: url(fonts/source-serif-4-latin-wght-normal.woff2); }
 @font-face { font-family: "Figtree"; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
-@font-face { font-family: "Figtree"; font-weight: 700; src: url(fonts/figtree-latin-700-normal.woff2); }
 html, body { margin: 0; }
-.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: "Figtree", sans-serif;
-        color: var(--ink); background: var(--gradient); }
-.card::before { content: ""; position: absolute; inset: 0; background: var(--glow, none); }
-/* One grid for every card: the copy block is centred vertically in a 440px column at x=96;
-   the product visual always starts at x=600, a fixed gutter. */
-.copy { position: absolute; left: 96px; top: 50%; transform: translateY(-50%); width: 440px; z-index: 2; }
-.icon { width: 104px; height: 104px; display: block; margin-bottom: 30px; filter: drop-shadow(0 16px 26px rgba(0,0,0,.22)); }
-.eyebrow { display: inline-block; margin: 0 0 20px; padding: 8px 16px; border-radius: 999px;
-           background: var(--pill-bg); border: 1px solid var(--pill-line);
-           font-weight: 700; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; }
-h1 { margin: 0; font: 700 88px/1 "Gabarito", sans-serif; letter-spacing: -0.03em; }
-.promise { margin: 20px 0 0; font-weight: 500; font-size: 38px; line-height: 1.2; letter-spacing: -0.01em;
-           color: var(--ink-soft); text-wrap: balance; }
-.domain { margin: 34px 0 0; font-size: 24px; font-weight: 500; color: var(--ink-soft); }
-/* The drawn interface: the system font, the way the real app renders. */
-.ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; color: #1f2937; }
-.win { position: absolute; background: #fff; border-radius: 22px;
-       box-shadow: 0 40px 80px rgba(15,23,42,.30), 0 8px 20px rgba(15,23,42,.12); }
-.bar { height: 11px; border-radius: 6px; background: #e5e7eb; }
-
-.card { --gradient: linear-gradient(135deg,#6e3a26 0%,#7f4430 40%,#8f4d36 65%,#b8704f 100%); --glow: radial-gradient(640px 520px at 94% 55%,rgba(245,200,160,.28),transparent 65%); --ink: #fff; --ink-soft: rgba(255,255,255,.92);
-        --pill-bg: rgba(255,255,255,.14); --pill-line: rgba(255,255,255,.38); }
-.mapfree{position:absolute;left:420px;top:-40px;width:1090px;
- -webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 89%),linear-gradient(90deg,transparent 0,#000 14%);-webkit-mask-composite:source-in;
- mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 89%),linear-gradient(90deg,transparent 0,#000 14%);mask-composite:intersect}
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #fff; font: 600 26px/1.3 "Figtree", sans-serif;
+        background: radial-gradient(640px 520px at 94% 45%, rgba(245,200,160,.3), transparent 70%), linear-gradient(135deg, #6e3a26 0%, #7f4430 40%, #8f4d36 65%, #b8704f 100%); }
+/* The copy column: name, promise and last line share one left edge, from 60px to 570px. */
+.copy { position: absolute; left: 64px; top: 60px; width: 500px; height: 510px; z-index: 2; display: flex; flex-direction: column; }
+.name { display: flex; align-items: center; gap: 14px; font: 600 34px/1 "Source Serif 4", serif; }
+.name img { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 0 0 1.5px rgba(255,247,237,.45); }
+h1 { margin: auto 0; font: 600 82px/1.04 "Source Serif 4", serif; letter-spacing: -.025em; }
+.last-line { display: flex; align-items: center; height: 46px; white-space: nowrap; }
+.last-line span { line-height: 1; text-box: trim-both cap alphabetic; }
+/* The app's own map, over the Atlantic; it runs off the card. The mask hides the Pacific islands behind the copy. */
+.world { position: absolute; left: 330px; top: -26px; width: 1300px;
+         -webkit-mask-image: linear-gradient(90deg, transparent 150px, #000 190px); mask-image: linear-gradient(90deg, transparent 150px, #000 190px); }
 </style>
 <div class="card">
   <div class="copy">
-    
-    <p class="eyebrow">Free in your browser</p>
-    <h1>AtlasTint</h1>
-    <p class="promise">Color and track the regions of the world</p>
-    <p class="domain" id="last-line"><span>atlastint.martonpaulo.com</span></p>
+    <div class="name"><img src="../../apps/web/public/favicon.svg" alt="">AtlasTint</div>
+    <h1>Color the<br>places you<br>have been</h1>
+    <div class="last-line" id="last-line"><span>Free in your browser, open source</span></div>
   </div>
-  <img class="mapfree" src="world.png" alt="">
+  <img class="world" src="world.png" alt="">
 </div>

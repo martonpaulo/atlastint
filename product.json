@@ -11,8 +11,8 @@
 	"sentence": "A desktop-first, local-first interactive SVG atlas for marking geographic regions, tracking progress, and building deterministic personal maps.",
 	"cover": {
 		"path": "apps/web/public/social-card.jpg",
-		"alt": "AtlasTint: an interactive atlas for marking the places you have been and tracking your progress",
-		"offer": "atlastint.martonpaulo.com"
+		"alt": "AtlasTint, with the words Color the places you have been, beside its world map with countries marked in the colors of their continents",
+		"offer": "Free in your browser, open source"
 	},
 	"ways": [
 		{
