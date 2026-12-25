@@ -1,5 +1,14 @@
 {
 	"id": "atlastint",
+	"form": "public-site",
+	"paths": [
+		"/",
+		"/404.html",
+		"/robots.txt",
+		"/sitemap.xml",
+		"/.well-known/security.txt",
+		"/build.txt"
+	],
 	"model": "browser",
 	"colors": {
 		"action": {
