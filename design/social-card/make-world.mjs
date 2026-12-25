@@ -1,5 +1,5 @@
 // Draws the social card's world map from the app's own shipped geometry
-// (apps/web/public/maps/world.topo.json), with the projection the app uses by
+// (apps/web/public/data/maps/world.topo.json), with the projection the app uses by
 // default (Equal Earth) and a set of marked countries.
 //   node design/social-card/make-world.mjs   (needs ImageMagick)
 import { execFileSync } from "node:child_process";
@@ -15,7 +15,7 @@ const { presimplify, simplify, quantile } = require("topojson-simplify");
 const here = dirname(fileURLToPath(import.meta.url));
 const topo = JSON.parse(
 	readFileSync(
-		join(process.cwd(), "apps/web/public/maps/world.topo.json"),
+		join(process.cwd(), "apps/web/public/data/maps/world.topo.json"),
 		"utf8",
 	),
 );

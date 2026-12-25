@@ -24,5 +24,5 @@ export function geometryUrl(presetId: string): string {
 		throw new Error(
 			`No generated geometry version for the ${presetId} preset. Regenerate the map assets with pnpm geo:build.`,
 		);
-	return `${publicAssetUrl(`maps/${presetId}.topo.json`)}?v=${version.slice(0, 12)}`;
+	return `${publicAssetUrl(`data/maps/${presetId}.topo.json`)}?v=${version.slice(0, 12)}`;
 }

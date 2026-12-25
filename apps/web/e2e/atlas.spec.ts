@@ -555,7 +555,7 @@ test("keeps one shell geometry between loading and ready", async ({ page }) => {
 	const held = new Promise<void>((resolve) => {
 		release = resolve;
 	});
-	await page.route("**/maps/*.topo.json*", async (route) => {
+	await page.route("**/data/maps/*.topo.json*", async (route) => {
 		await held;
 		await route.continue();
 	});
@@ -682,7 +682,7 @@ test("retries a decoded map that failed manifest compatibility", async ({
 	page,
 }) => {
 	let requests = 0;
-	await page.route("**/maps/world.topo.json*", async (route) => {
+	await page.route("**/data/maps/world.topo.json*", async (route) => {
 		requests += 1;
 		if (requests === 1) {
 			await route.fulfill({

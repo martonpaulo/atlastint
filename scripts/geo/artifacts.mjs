@@ -14,7 +14,10 @@ import { join, resolve } from "node:path";
 export const presetIds = ["world", "brazil", "spain"];
 
 export const repositoryRoot = resolve(import.meta.dirname, "../..");
-export const publicMapDirectory = join(repositoryRoot, "apps/web/public/maps");
+export const publicMapDirectory = join(
+	repositoryRoot,
+	"apps/web/public/data/maps",
+);
 export const manifestDirectory = join(
 	repositoryRoot,
 	"apps/web/src/features/atlas/presets/data",

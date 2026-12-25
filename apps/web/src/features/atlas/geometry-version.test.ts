@@ -9,7 +9,7 @@ describe("content-versioned geometry requests", () => {
 		for (const preset of [worldPreset, spainPreset]) {
 			expect(preset.geometryUrl).toMatch(
 				new RegExp(
-					`maps/${preset.manifest.id}\\.topo\\.json\\?v=[0-9a-f]{12}$`,
+					`/data/maps/${preset.manifest.id}\\.topo\\.json\\?v=[0-9a-f]{12}$`,
 				),
 			);
 		}

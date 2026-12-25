@@ -56,7 +56,7 @@ export const mixedManifest: PresetManifest = presetManifestSchema.parse({
 /** The same fixture as a loaded preset, for anything that renders rather than validates. */
 export const mixedPreset: LoadedPreset = {
 	manifest: mixedManifest,
-	geometryUrl: "maps/mixed.topo.json",
+	geometryUrl: "data/maps/mixed.topo.json",
 	attribution: "Synthetic fixture",
 	groupHues: { "group-a": 300 },
 	fit: "entities",

@@ -32,7 +32,7 @@ const registration: PresetRegistration = {
  */
 const testPreset: LoadedPreset = {
 	manifest: mixedManifest,
-	geometryUrl: "maps/mixed.topo.json",
+	geometryUrl: "data/maps/mixed.topo.json",
 	attribution: "Synthetic fixture",
 	groupHues: { "group-a": 300 },
 	fit: "entities",
