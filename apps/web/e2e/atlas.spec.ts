@@ -1018,6 +1018,19 @@ test("keeps the region-list scrollbar flush with the sidebar edge and themed (#6
 	expect(geometry.scrollbarWidth).not.toBe("none");
 	expect(geometry.scrolls).toBe(true);
 
+	// The flex layout bounds the list, not a percentage height: one WebKit build resolved
+	// `height: 100%` here as `auto`, so the list outgrew its clipped box and could not scroll.
+	const heights = await list.evaluate((element) => {
+		element.style.height = "auto";
+		const measured = {
+			list: element.clientHeight,
+			box: element.parentElement?.clientHeight,
+		};
+		element.style.removeProperty("height");
+		return measured;
+	});
+	expect(heights.list).toBe(heights.box);
+
 	// Keyboard navigation still scrolls a focused row into view.
 	await page.getByRole("searchbox").click();
 	await page.keyboard.press("ArrowDown");
