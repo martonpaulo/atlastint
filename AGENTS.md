@@ -21,6 +21,7 @@
 - Push policy: Push completed, validated work automatically: to `main` for direct work, to its branch when a pull request is used. A cloud session pushes `main` too, only for a `runs: cloud` issue whose gates all ran there (owner, 2026-11-27). Cloud setup command: `bash scripts/cloud-setup.sh`.
 - Cloud hand-off: on (owner, 2026-11-28): a cloud session also delivers the `[cloud]` Tasks of a split issue, on `cloud/<issue>` when it cannot push `main`.
 - Product versioning: Continuous deployment without a user-visible product version; persistence and import schema versions remain explicit and independent.
+- Rule questions: on
 - Merge policy: when a pull request is used, merge it into `main` with a merge commit, `gh pr merge <number> --merge --delete-branch`, so every branch commit reaches `main` ([martonpaulo/skill-deck#277](https://github.com/martonpaulo/skill-deck/issues/277)).
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`, never the pull request's.
 - Delete branches after merge: enabled
