@@ -28,6 +28,8 @@
 			"!**/.nuxt",
 			"!bts.jsonc",
 			"!.claude/settings.local.json",
+			"!.claude/settings.json",
+			"!scripts/skd",
 			"!**/.expo",
 			"!**/.wrangler",
 			"!**/.alchemy",

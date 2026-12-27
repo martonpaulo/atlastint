@@ -201,7 +201,13 @@ pnpm geo:build
 pnpm geo:check
 ```
 
-For reproducible offline or repeated builds, place the verified archives in a cache directory using the filenames `world.zip`, `brazil.zip`, and `spain.zip`:
+For reproducible offline or repeated builds, place the verified archives in a cache directory, under these filenames:
+
+- `world.zip`
+- `brazil.zip`
+- `spain.zip`
+
+Then point the build at it:
 
 ```bash
 ATLAS_GEO_CACHE_DIR=/absolute/path/to/cache pnpm geo:build
@@ -266,7 +272,14 @@ The interface follows one visual grammar: 8 px control corners, 12 px major surf
 
 ## Discoverability
 
-The deployed page carries its metadata statically in `index.html` rather than injecting it from the router, because social scrapers and most crawlers read the HTML without executing JavaScript. That covers the canonical URL, the complete `og:` and `twitter:` sets with the image's type and dimensions and alt text, `theme-color` for each color scheme, and `WebApplication` structured data. `sitemap.xml` points at the same canonical URL, which is the custom domain in `apps/web/public/CNAME` — the address that answers 200.
+The deployed page carries its metadata statically in `index.html` rather than injecting it from the router, because social scrapers and most crawlers read the HTML without executing JavaScript. It covers:
+
+- the canonical URL;
+- the complete `og:` and `twitter:` sets, with the image's type, dimensions and alt text;
+- `theme-color` for each color scheme;
+- `WebApplication` structured data.
+
+`sitemap.xml` points at the same canonical URL: the custom domain in `apps/web/public/CNAME`, the address that answers 200.
 
 ---
 
