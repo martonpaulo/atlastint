@@ -60,5 +60,24 @@
 		"rights": "AtlasTint holds no data about you, so there is nothing to ask for, correct or delete. Clear this website's data in your browser to remove your map at once. A change to this policy appears on this page with a new date.",
 		"contact": "info+atlastint@martonpaulo.com",
 		"changed": "2026-12-27"
-	}
+	},
+	"frozen": [
+		{
+			"what": "storage keys",
+			"value": "atlastint.",
+			"files": [
+				"apps/web/src/features/atlas/persistence-schema.ts",
+				"apps/web/src/features/atlas/welcome.ts"
+			],
+			"state": "kept",
+			"reason": "People's maps and settings sit under these keys in their browsers"
+		},
+		{
+			"what": "public address",
+			"value": "atlastint.martonpaulo.com",
+			"files": ["apps/web/public/CNAME"],
+			"state": "kept",
+			"reason": "Each person's saved maps belong to this origin, and links people shared point to it"
+		}
+	]
 }
