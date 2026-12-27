@@ -3,6 +3,7 @@
 	"form": "public-site",
 	"paths": [
 		"/",
+		"/privacy/",
 		"/404.html",
 		"/robots.txt",
 		"/sitemap.xml",
@@ -43,5 +44,21 @@
 		{
 			"label": "deploy"
 		}
-	]
+	],
+	"privacy": {
+		"summary": "AtlasTint runs in your browser. It has no account, no analytics and no server of its own.",
+		"local": true,
+		"collected": [
+			"Nothing. AtlasTint sends nothing about you or your map anywhere. It has no account, no analytics, no crash reports and no advertising, and this website sets no cookies."
+		],
+		"kept": "The places you mark, their colors and dates, your map settings and whether you saw the welcome screen stay in your browser's local storage, on this computer only. A file you export goes only where you save it.",
+		"services": [
+			"Nobody. The data is never sold or shared.",
+			"This website is hosted on GitHub Pages, and GitHub may record your IP address for security, as the GitHub privacy statement describes."
+		],
+		"retention": "Your map stays in this browser until you clear this website's data. AtlasTint keeps nothing anywhere else.",
+		"rights": "AtlasTint holds no data about you, so there is nothing to ask for, correct or delete. Clear this website's data in your browser to remove your map at once. A change to this policy appears on this page with a new date.",
+		"contact": "info+atlastint@martonpaulo.com",
+		"changed": "2026-12-27"
+	}
 }

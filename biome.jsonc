@@ -21,6 +21,8 @@
 			"!apps/web/public/data/maps/*.topo.json",
 			"!apps/web/public/data/maps/metadata.json",
 			"!docs/readme/header/*.json",
+			"!apps/web/public/styles",
+			"!apps/web/public/scripts",
 			"!apps/web/src/features/atlas/presets/data/*.manifest.json",
 			"!**/src-tauri",
 			"!**/.nuxt",

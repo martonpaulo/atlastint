@@ -1,15 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Page not found | AtlasTint</title>
-<meta http-equiv="refresh" content="0; url=/">
-<script>location.replace("/");</script>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Page not found | AtlasTint</title>
+  <meta name="description" content="Check the address, or start from the home page.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#faf6f1">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="AtlasTint">
+  <!-- Before the first paint and the stylesheets: the scroll-in motion hides sections only when
+       this ran, and a stored appearance choice applies without a flash (#420). -->
+  <script>(function () { document.documentElement.classList.add("js"); })();</script>
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/accent.css">
+  <script src="/scripts/main.js" defer></script>
 </head>
 <body>
-<p>That page does not exist. Taking you to <a href="/">AtlasTint</a>.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/" aria-label="AtlasTint home">
+        <img src="/favicon.svg" width="36" height="36" alt="">
+        <span>AtlasTint</span>
+      </a>
+      <nav aria-label="Site pages">
+        <a href="/">Open the atlas</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="result-title">
+      <p class="eyebrow">404</p>
+      <h1 id="result-title">Page not found</h1>
+      <p class="hero-summary">Check the address, or start from the home page.</p>
+      <div class="actions">
+        <a class="button primary" href="/">Go to the home page</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p><span class="footer-part">Developed by <a href="https://martonpaulo.com" target="_blank" rel="noopener">Marton Paulo<span class="visually-hidden"> (opens in a new tab)</span></a></span><span class="footer-sep"> · </span><span class="footer-part">© 2026 · <a href="https://github.com/martonpaulo/atlastint/blob/main/LICENSE" target="_blank" rel="noopener">MIT<span class="visually-hidden"> (opens in a new tab)</span></a></span></p>
+      <nav aria-label="Site links">
+        <a target="_blank" href="https://github.com/martonpaulo/atlastint/issues/new?template=bug_report.yml&amp;title=AtlasTint%3A%20" rel="noopener">Report a bug<span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a target="_blank" href="https://github.com/martonpaulo/atlastint" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>

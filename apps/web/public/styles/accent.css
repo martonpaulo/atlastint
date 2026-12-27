@@ -1,0 +1,15 @@
+/* The site's accent tokens, written by site.mjs from site-source/site.json (theme). Light only:
+   there is no dark palette and no appearance choice (workbench#2238). Edit site.json, never this file. */
+:root {
+  --bg: #faf6f1;
+  --surface: #fefcf9;
+  --surface-strong: #fefcf9;
+  --text: #251c16;
+  --secondary: #6f6055;
+  --line: #d4c8bb;
+  --accent: #9f4c2c;
+  --accent-hover: #8a4025;
+  --button-primary-fg: #fdfaf4;
+  --button-primary-bg: #9f4c2c;
+  --button-primary-bg-hover: #8a4025;
+}

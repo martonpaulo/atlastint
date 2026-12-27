@@ -1,0 +1,60 @@
+{
+	"product": {
+		"name": "AtlasTint",
+		"host": "atlastint.martonpaulo.com",
+		"icon": "/favicon.svg",
+		"category": "BrowserApplication",
+		"operatingSystem": "Any desktop web browser",
+		"license": {
+			"name": "MIT",
+			"url": "https://github.com/martonpaulo/atlastint/blob/main/LICENSE"
+		},
+		"author": {
+			"name": "Marton Paulo",
+			"url": "https://martonpaulo.com",
+			"id": "https://martonpaulo.com/#person"
+		},
+		"socialCard": {
+			"path": "/social-card.jpg",
+			"alt": "AtlasTint, with the words Color the places you have been, beside its world map with countries marked in the colors of their continents"
+		}
+	},
+	"theme": {
+		"mode": "light",
+		"background": { "light": "#faf6f1" },
+		"accent": {
+			"light": {
+				"bg": "#faf6f1",
+				"surface": "#fefcf9",
+				"surface-strong": "#fefcf9",
+				"text": "#251c16",
+				"secondary": "#6f6055",
+				"line": "#d4c8bb",
+				"accent": "#9f4c2c",
+				"accent-hover": "#8a4025",
+				"button-primary-fg": "#fdfaf4",
+				"button-primary-bg": "#9f4c2c",
+				"button-primary-bg-hover": "#8a4025"
+			}
+		}
+	},
+	"icons": [
+		{ "rel": "icon", "href": "/favicon.ico", "sizes": "48x48" },
+		{ "rel": "icon", "type": "image/svg+xml", "href": "/favicon.svg" },
+		{ "rel": "apple-touch-icon", "href": "/apple-touch-icon.png" }
+	],
+	"nav": [
+		{ "label": "Open the atlas", "href": "/" },
+		{ "label": "Privacy", "href": "/privacy/" }
+	],
+	"footer": {
+		"html": "<span class=\"footer-part\">Developed by <a href=\"https://martonpaulo.com\" target=\"_blank\" rel=\"noopener\">Marton Paulo</a></span><span class=\"footer-sep\"> · </span><span class=\"footer-part\">© 2026 · <a href=\"https://github.com/martonpaulo/atlastint/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT</a></span>",
+		"links": [
+			{
+				"label": "Report a bug",
+				"href": "https://github.com/martonpaulo/atlastint/issues/new?template=bug_report.yml&title=AtlasTint%3A%20"
+			},
+			{ "label": "GitHub", "href": "https://github.com/martonpaulo/atlastint" }
+		]
+	}
+}
