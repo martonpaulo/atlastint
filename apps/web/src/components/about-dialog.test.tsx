@@ -2,7 +2,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { AboutDialog, REPOSITORY_URL } from "@/components/about-dialog";
+import {
+	AboutDialog,
+	PRIVACY_PATH,
+	REPOSITORY_URL,
+} from "@/components/about-dialog";
 
 describe("AboutDialog", () => {
 	it("names the project, its author, licence, and credits", async () => {
@@ -22,6 +26,10 @@ describe("AboutDialog", () => {
 				name: "github.com/martonpaulo/atlastint",
 			}),
 		).toHaveAttribute("href", REPOSITORY_URL);
+		// The kit's privacy page is reachable from the app (#120).
+		expect(
+			within(dialog).getByRole("link", { name: "Privacy policy" }),
+		).toHaveAttribute("href", `/${PRIVACY_PATH}`);
 		expect(REPOSITORY_URL).toBe("https://github.com/martonpaulo/atlastint");
 		for (const source of ["Natural Earth", "IBGE", "IGN/CNIG"])
 			expect(within(dialog).getByRole("link", { name: source })).toBeVisible();

@@ -12,6 +12,8 @@ import {
 import { Info } from "lucide-react";
 import { useRef } from "react";
 
+import { publicAssetUrl } from "@/lib/public-asset-url";
+
 /**
  * Who made AtlasTint, under which licence, and whose data and typefaces it stands on.
  *
@@ -21,6 +23,8 @@ import { useRef } from "react";
  */
 
 export const REPOSITORY_URL = "https://github.com/martonpaulo/atlastint";
+/** The kit's privacy page, written from product.json by `site.mjs build --output pages` (#120). */
+export const PRIVACY_PATH = "privacy/";
 
 interface Credit {
 	name: string;
@@ -131,6 +135,11 @@ export function AboutDialog() {
 							Progress is saved only in this browser&apos;s local storage and is
 							never sent anywhere. Export a JSON file to keep a copy or move it
 							to another browser.
+						</p>
+						<p className="mt-1 text-sm leading-6">
+							<a className={linkClass} href={publicAssetUrl(PRIVACY_PATH)}>
+								Privacy policy
+							</a>
 						</p>
 					</section>
 
