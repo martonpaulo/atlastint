@@ -83,5 +83,14 @@ describe("ViewportGate", () => {
 				);
 			}
 		}
+		// As large as the site's own symbol, and not dimmed twice under the muted link colour.
+		const icon = readFileSync(
+			resolve(process.cwd(), "src/index.css"),
+			"utf8",
+		).match(/\.external-icon \{([^}]*)\}/)?.[1];
+		expect(icon).toMatch(
+			/width: 0\.85em;\s*height: 0\.85em;\s*margin-left: 0\.3em;/,
+		);
+		expect(icon).not.toMatch(/opacity/);
 	});
 });
