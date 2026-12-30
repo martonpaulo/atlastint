@@ -57,4 +57,31 @@ describe("ViewportGate", () => {
 			.querySelector("#viewport-notice");
 		expect(staticNotice?.textContent).toBe(container.textContent);
 	});
+
+	// Each credit link ends in the shared box with an arrow, and an inline flex box keeps it with
+	// the link's last word, in the component and in its static copy (martonpaulo/workbench#2939).
+	it("ends each credit link in the box-and-arrow symbol, kept on its line", () => {
+		resize(900, 699);
+		const { container } = render(
+			<ViewportGate>
+				<div>Workspace mounted</div>
+			</ViewportGate>,
+		);
+		const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+		const staticNotice = new DOMParser()
+			.parseFromString(html, "text/html")
+			.querySelector("#viewport-notice");
+		for (const notice of [container, staticNotice]) {
+			const links = [...(notice?.querySelectorAll("footer a") ?? [])];
+			expect(links).toHaveLength(3);
+			for (const link of links) {
+				expect(link.classList).toContain("inline-flex");
+				expect(
+					link.querySelector(".external-icon path")?.getAttribute("d"),
+				).toBe(
+					"M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4M14 4h6v6M20 4l-9 9",
+				);
+			}
+		}
+	});
 });

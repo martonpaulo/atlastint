@@ -6,12 +6,12 @@
 const SOURCE_URL = "https://github.com/martonpaulo/atlastint";
 const AUTHOR_URL = "https://martonpaulo.com/";
 
-/** The fleet's mark for a link that leaves the site, copied from windowhop/docs. */
+/** The fleet's mark for a link that leaves the site: the shared stylesheet's box with an arrow (martonpaulo/workbench#2939). */
 function ExternalIcon() {
 	return (
 		<svg
 			className="external-icon"
-			viewBox="0 0 12 12"
+			viewBox="0 0 24 24"
 			width="12"
 			height="12"
 			fill="none"
@@ -19,9 +19,9 @@ function ExternalIcon() {
 			focusable="false"
 		>
 			<path
-				d="M3.6 8.4 8.4 3.6M4.8 3.6h3.6v3.6"
+				d="M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4M14 4h6v6M20 4l-9 9"
 				stroke="currentColor"
-				strokeWidth="1.5"
+				strokeWidth="2.4"
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
@@ -80,7 +80,7 @@ function CreditLinks() {
 				<ExternalIcon />
 			</a>
 			<ReportBugLink className={inlineLinkClass} />
-			<a className={linkClass} href={AUTHOR_URL} rel="noopener">
+			<a className={inlineLinkClass} href={AUTHOR_URL} rel="noopener">
 				martonpaulo.com
 				<ExternalIcon />
 			</a>
