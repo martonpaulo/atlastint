@@ -1,15 +1,17 @@
 import { existsSync } from "node:fs";
 import { chromium, defineConfig, devices } from "@playwright/test";
+import { testBrowser } from "./test-browser";
 
 // A Claude Code cloud image ships one Chromium build at this path, which can be older than the
 // build this Playwright version downloads. The cloud gate also runs as another user, without
 // PLAYWRIGHT_BROWSERS_PATH, so the config falls back to that browser only when its own is missing.
 // https://playwright.dev/docs/api/class-browsertype#browser-type-launch-option-executable-path
 const CLOUD_IMAGE_CHROMIUM = "/opt/pw-browsers/chromium";
-const executablePath =
-	!existsSync(chromium.executablePath()) && existsSync(CLOUD_IMAGE_CHROMIUM)
-		? CLOUD_IMAGE_CHROMIUM
-		: undefined;
+const program = [chromium.executablePath(), CLOUD_IMAGE_CHROMIUM].find((path) =>
+	existsSync(path),
+);
+// CI installs the headless shell alone, which Playwright finds by itself when no path is given.
+const launchOptions = program ? testBrowser(program) : {};
 
 export default defineConfig({
 	testDir: "./e2e",
@@ -35,7 +37,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: "chromium",
-			use: { ...devices["Desktop Chrome"], launchOptions: { executablePath } },
+			use: { ...devices["Desktop Chrome"], launchOptions },
 		},
 	],
 	webServer: {
